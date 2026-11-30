@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# pre-commit: refuses unformatted staged shell and Python (see .githooks/format-check).
+set -euo pipefail
+bash "$(git rev-parse --show-toplevel)/.githooks/format-check"
