@@ -1,7 +1,7 @@
 package org.galaxio.gatling.amqp.javaapi.examples
 
-import io.gatling.javaapi.core.CoreDsl.*
 import io.gatling.javaapi.core.*
+import io.gatling.javaapi.core.CoreDsl.*
 import org.galaxio.gatling.amqp.javaapi.AmqpDsl.*
 import org.galaxio.gatling.amqp.javaapi.protocol.AmqpProtocolBuilder
 
@@ -14,7 +14,7 @@ class PublishExample : Simulation() {
                 .username("guest")
                 .password("guest")
                 .vhost("/")
-                .build()
+                .build(),
         )
         .usePersistentDeliveryMode()
         .declare(AmqpQueue("test_q_in", false, false, false, mapOf<String, Any>()))
@@ -28,13 +28,13 @@ class PublishExample : Simulation() {
                 .textMessage("Hello message - #{id}")
                 .messageId("#{id}")
                 .priority(0),
-        );
+        )
 
     init {
         setUp(
             scn.injectOpen(
                 rampUsersPerSec(1.0).to(5.0).during(60),
-                constantUsersPerSec(5.0).during(5 * 60)
+                constantUsersPerSec(5.0).during(5 * 60),
             ),
         ).protocols(amqpConf)
             .maxDuration(10 * 60)

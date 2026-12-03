@@ -2,8 +2,8 @@ package org.galaxio.gatling.amqp.javaapi.examples
 
 import io.gatling.javaapi.core.*
 import io.gatling.javaapi.core.CoreDsl.*
-import org.galaxio.gatling.amqp.request.AmqpProtocolMessage
 import org.galaxio.gatling.amqp.javaapi.AmqpDsl.*
+import org.galaxio.gatling.amqp.request.AmqpProtocolMessage
 
 class RequestReplyWithOwnMatchingExample : Simulation() {
 
@@ -23,13 +23,13 @@ class RequestReplyWithOwnMatchingExample : Simulation() {
                 .username("guest")
                 .password("guest")
                 .vhost("/")
-                .build()
+                .build(),
         )
         .replyTimeout(60000L)
         .consumerThreadsCount(8)
         .matchByMessage { message: AmqpProtocolMessage ->
             matchByMessage(
-                message
+                message,
             )
         }
         .usePersistentDeliveryMode()
@@ -48,8 +48,8 @@ class RequestReplyWithOwnMatchingExample : Simulation() {
                 .headers(mapOf(Pair("test", "performance"), Pair("extra-test", "34-#{id}")))
                 .check(
                     bodyString().exists(),
-                    bodyString().`is`("Message processed")
-                )
+                    bodyString().`is`("Message processed"),
+                ),
         )
 
     init {
@@ -59,11 +59,10 @@ class RequestReplyWithOwnMatchingExample : Simulation() {
                     .to(5.0)
                     .during(60),
                 constantUsersPerSec(5.0)
-                    .during(2 * 60)
-            )
+                    .during(2 * 60),
+            ),
         )
             .protocols(amqpConf)
-            .maxDuration(10 * 60);
+            .maxDuration(10 * 60)
     }
-
 }

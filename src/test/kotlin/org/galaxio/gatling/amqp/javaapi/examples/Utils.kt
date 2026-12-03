@@ -11,7 +11,8 @@ object Utils {
         Supplier {
             Collections.singletonMap<String, Any>(
                 "id",
-                counter.getAndIncrement()
+                counter.getAndIncrement(),
             )
-        } as Supplier<Map<String, Any>>).iterator()
+        } as Supplier<Map<String, Any>>,
+    ).iterator()
 }
