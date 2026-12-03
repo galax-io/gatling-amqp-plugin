@@ -4,11 +4,11 @@ import com.rabbitmq.client.BuiltinExchangeType
 import io.gatling.javaapi.core.CoreDsl.*
 import io.gatling.javaapi.core.ScenarioBuilder
 import io.gatling.javaapi.core.Simulation
-import org.galaxio.gatling.amqp.request.AmqpProtocolMessage
 import org.galaxio.gatling.amqp.javaapi.AmqpDsl.*
 import org.galaxio.gatling.amqp.javaapi.protocol.*
+import org.galaxio.gatling.amqp.request.AmqpProtocolMessage
 
-class RequestReplyExample: Simulation(){
+class RequestReplyExample : Simulation() {
     private val topic = AmqpExchange("test_queue_in", BuiltinExchangeType.TOPIC, false, false, mapOf())
     private val innerQ = AmqpQueue("test_queue_inner_in", false, false, false, mapOf())
     private val outQueue = AmqpQueue("test_queue_out", false, false, false, mapOf())
@@ -21,7 +21,7 @@ class RequestReplyExample: Simulation(){
                 .username("guest")
                 .password("guest")
                 .vhost("/")
-                .build()
+                .build(),
         )
         .replyTimeout(60000L)
         .consumerThreadsCount(8)
@@ -49,17 +49,17 @@ class RequestReplyExample: Simulation(){
                     bodyString().`is`("Message processed"),
                     simpleCheck { msg: AmqpProtocolMessage ->
                         msg.messageId().contains("Some")
-                    }
-                )
+                    },
+                ),
         )
 
     init {
         setUp(
             scn.injectOpen(
                 rampUsersPerSec(1.0).to(5.0).during(60),
-                constantUsersPerSec(5.0).during(2 * 60)
-            )
+                constantUsersPerSec(5.0).during(2 * 60),
+            ),
         ).protocols(amqpConf)
-            .maxDuration(10 * 60);
+            .maxDuration(10 * 60)
     }
 }

@@ -34,7 +34,7 @@ class RequestReplyTwoBrokerExample : Simulation() {
                 .username("guest")
                 .password("guest")
                 .vhost("/")
-                .build()
+                .build(),
         )
         .replyTimeout(60000L)
         .consumerThreadsCount(8)
@@ -55,8 +55,8 @@ class RequestReplyTwoBrokerExample : Simulation() {
                 .headers(mapOf(Pair("test", "performance"), Pair("extra-test", "34-#{id}")))
                 .check(
                     bodyString().exists(),
-                    bodyString().`is`("Message processed")
-                )
+                    bodyString().`is`("Message processed"),
+                ),
         )
 
     init {
@@ -66,11 +66,11 @@ class RequestReplyTwoBrokerExample : Simulation() {
                     .to(5.0)
                     .during(60),
                 constantUsersPerSec(5.0)
-                    .during(2 * 60)
+                    .during(2 * 60),
 
-            )
+            ),
         )
             .protocols(amqpConf)
-            .maxDuration(10 * 60);
+            .maxDuration(10 * 60)
     }
 }
