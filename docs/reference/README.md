@@ -14,4 +14,4 @@ The plugin provides a native Scala DSL and a Java API facade that also serves Ko
 Cross-cutting contracts covering AMQP message attributes, correlation strategies, response validation, and supported versions:
 
 - [Message Properties, Matchers, and Checks Reference](checks-and-properties.md) — `AmqpMessageProperties`, `AmqpProtocolMessage`, `DeliveryMode`, `AmqpMessageMatcher`, `AmqpCheckSupport`, and `responseCode`.
-- [Compatibility and Dependencies Reference](compatibility-and-dependencies.md) — Maven coordinates, Gatling/Scala/Java/sbt versions, runtime dependencies, sbt plugins, and MiMa baseline.
+- [Compatibility and Dependencies Reference](compatibility-and-dependencies.md) — Maven coordinates, Gatling/Scala/Java/sbt versions, runtime dependencies, binary compatibility, and historical release notes.

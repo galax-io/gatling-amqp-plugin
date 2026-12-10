@@ -79,7 +79,7 @@ Materialized by `org.galaxio.gatling.amqp.checks.AmqpCheckMaterializer` (Scala) 
 | Body string | `bodyString` | `bodyString()` | `String` | Empty payload maps to `""`. |
 | Body bytes | `bodyBytes` | `bodyBytes()` | `Array[Byte]` | Empty payload maps to `Array.emptyByteArray`. |
 | Substring | `substring(pattern)` | `substring(pattern)` | `String` | Searches decoded body string. |
-| JSONPath | `jsonPath(path)` | `jsonPath(path)` | `JsonNode` | Uses `ByteArrayInputStream` above 200,000 bytes (`CharsParsingThreshold`). |
+| JSONPath | `jsonPath(path)` | `jsonPath(path)` | `JsonNode` | Uses `ByteArrayInputStream` above 200,000 bytes. |
 | JMESPath | `jmesPath(path)` | `jmesPath(path)` | `JsonNode` | Uses same JSON preparer as `jsonPath`. |
 | XPath | `xpath(expr)` | `xpath(expr)` | `XdmNode` | Parses payload via `XmlParsers.parse`. |
 | Response code | `responseCode` | `responseCode()` | `AmqpProtocolMessage` | Reads `AmqpProtocolMessage.responseCode`; supports `.notIn(...)`. |

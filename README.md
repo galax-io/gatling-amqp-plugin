@@ -23,7 +23,7 @@ Full documentation lives in the [Documentation Home](docs/README.md), organized 
 |---|---|---|---|---|
 | 1.4.0 (latest) | 3.13.x (`3.13.5`) | 2.13 (`2.13.18`) | 17+ | 2.0.12 |
 
-See [Compatibility and Dependencies Reference](docs/reference/compatibility-and-dependencies.md) for full dependency versions and MiMa details.
+See [Compatibility and Dependencies Reference](docs/reference/compatibility-and-dependencies.md) for full dependency versions and binary compatibility notes.
 
 ## Installation
 
@@ -126,7 +126,7 @@ See the [Scala DSL Reference](docs/reference/scala-dsl.md) and [Java & Kotlin AP
 
 ### Kotlin
 
-> **Note:** Kotlin examples use the Java API facade and are provided as reference. They are not compiled by CI (no Kotlin compiler plugin is configured in `build.sbt`), though CI checks Kotlin formatting with `ktlint`.
+> **Note:** Kotlin examples use the Java API facade and are provided as reference. They are not compiled by `build.sbt` (no Kotlin compiler plugin is configured).
 
 - [Publish](src/test/kotlin/org/galaxio/gatling/amqp/javaapi/examples/PublishExample.kt)
 - [Request-Reply](src/test/kotlin/org/galaxio/gatling/amqp/javaapi/examples/RequestReplyExample.kt)
@@ -144,8 +144,8 @@ sbt scalafmtCheckAll scalafmtSbtCheck
 # Format code
 sbt scalafmtAll scalafmtSbt
 
-# Compile and check binary compatibility (MiMa)
-sbt clean compile mimaReportBinaryIssues
+# Compile
+sbt clean compile
 
 # Run unit tests (specs tagged DockerTest require Docker)
 sbt test

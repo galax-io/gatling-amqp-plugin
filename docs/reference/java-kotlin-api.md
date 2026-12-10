@@ -172,4 +172,4 @@ Kotlin simulations use the Java API (`org.galaxio.gatling.amqp.javaapi.*`):
 - Escape Gatling's `is` check method as `` `is` `` (because `is` is a Kotlin keyword), e.g. ``bodyString().`is`("Message processed")``.
 - Import `org.galaxio.gatling.amqp.javaapi.protocol.*` when instantiating `AmqpQueue(...)` or `AmqpExchange(...)`.
 - `matchByMessage` and `simpleCheck` accept `scala.Function1<AmqpProtocolMessage, ...>`, which can be written as Kotlin lambdas (`{ msg: AmqpProtocolMessage -> ... }`).
-- **Build note:** The repository's Kotlin examples in `src/test/kotlin/` are provided as reference and are not compiled by CI (no Kotlin compiler plugin is configured in `build.sbt`), though CI checks their formatting with `ktlint`.
+- **Build note:** The repository's Kotlin examples in `src/test/kotlin/` are provided as reference and are not compiled by `build.sbt` (no Kotlin compiler plugin is configured).
