@@ -150,8 +150,10 @@ sbt clean compile mimaReportBinaryIssues
 # Run unit tests (specs tagged DockerTest require Docker)
 sbt test
 
-# Run integration simulation (requires RabbitMQ on localhost:5672 with user/pass rabbitmq/rabbitmq)
+# Start local RabbitMQ brokers from docker-compose.yaml (default user/pass guest/guest)
 docker-compose up -d
+
+# Run integration simulation (requires RabbitMQ on localhost:5672 with user/pass rabbitmq/rabbitmq)
 sbt "Gatling / testOnly org.galaxio.gatling.amqp.examples.AmqpGatlingTest"
 ```
 
