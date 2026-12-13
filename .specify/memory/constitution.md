@@ -1,36 +1,12 @@
-<!--
-Sync Impact Report
-- Version change: 1.0.0 -> 1.1.0
-- Bump rationale: MINOR, expanded Principle V with non-negotiable TDD discipline
-  and added documentation-only comments rule to Quality Gates.
-- Sections: Core Principles (V -> NON-NEGOTIABLE with TDD loop rules);
-  Development Workflow and Quality Gates (added documentation-only comments rule).
-- Templates checked: .specify/templates/plan-template.md (Constitution Check
-  reads these principles as gates; no change needed),
-  .specify/templates/spec-template.md, .specify/templates/tasks-template.md
-  (no change needed). The kit under .specify/ is owned by
-  spec-kit-galaxio-bootstrap and is not edited here.
-- Follow-up TODOs: none.
--->
-
 # gatling-amqp-plugin Constitution
+
+## Scope
 
 `gatling-amqp-plugin` is a published library: the AMQP/RabbitMQ protocol for
 Gatling (publish, request-reply and consume), released to Maven Central as
 `org.galaxio:gatling-amqp-plugin_2.13`. Its users are load-test projects outside
 this repository, so every principle below protects what they compile and run
 against.
-
-## Precedence
-
-1. The maintainer's direct instruction.
-2. The ecosystem constitution (`galax-io/galaxio-sdlc-backlog`,
-   `.specify/memory/constitution.md`).
-3. This constitution.
-4. This repository's `AGENTS.md` (the working guide: commands, structure).
-
-This constitution MAY tighten the ecosystem principles and MUST NOT contradict
-them. Where `AGENTS.md` conflicts with this file, this file wins.
 
 ## Core Principles
 
@@ -95,26 +71,25 @@ shows up only under load, as wrong numbers in a report.
 Every behavior change is driven by a test that failed first, and runtime
 behavior MUST be proven against a real RabbitMQ wherever a real path exists.
 
+- Every behavior change is driven by a test that failed first, run via the verified commands in
+  `.specify/memory/tdd-profile.md`: a test exists and has been observed failing, for the right
+  reason, before the code that makes it pass; failure output is recorded in
+  `specs/<feature>/tdd/cycle-log.md`.
+- Test tasks are not optional: `tasks.md` places each behavior's test task before its
+  implementation task, and the implementation task is not started until the test is red.
+- Tests are never weakened, skipped, deleted, or filtered out to reach green. When a test
+  and the code disagree, `spec.md` decides which is wrong.
+- Every acceptance criterion in `spec.md` has at least one acceptance test that exercises the
+  real entry point.
+- Refactoring happens only on a green suite while keeping behavior tests intact.
+- Test strength is verified, not assumed: mutation testing on the changed files where a
+  mutation tool exists, and a deliberate-mutant spot check where it does not.
 - Runtime behavior MUST be proven against a real RabbitMQ: Testcontainers specs
   tagged `DockerTest` (`src/test/scala/org/galaxio/gatling/amqp/integration/`) or
   the Gatling example run `AmqpGatlingTest` against the CI broker service.
 - RabbitMQ client or Gatling internals MUST NOT be mocked where such a real
   path exists (`AGENTS.md`, "Never").
-- A test exists and has been observed failing, for the right reason, before the
-  code that makes it pass. The failure output is recorded in
-  `specs/<feature>/tdd/cycle-log.md`.
-- Test tasks are not optional. `tasks.md` places each behavior's test task before
-  its implementation task, and the implementation task is not started until the
-  test is red.
-- Tests are never weakened, skipped, deleted, or filtered out to reach green. When
-  a test and the code disagree, `spec.md` decides which is wrong.
-- Every acceptance criterion in `spec.md` has at least one acceptance test that
-  exercises the real entry point.
-- Refactoring happens only on a green suite, and never changes a test in the same
-  commit as a behavior change.
-- Test strength is verified, not assumed: mutation testing on the changed files
-  where a mutation tool exists, and a deliberate-mutant spot check where it does
-  not.
+- A refactoring never changes a test in the same commit as a behavior change.
 
 Rationale: the plugin's value is correct behavior against a real broker; mocks
 of the AMQP client hide exactly the failures users hit.
@@ -140,9 +115,14 @@ their test at startup.
   MUST NOT publish anything.
 - A published version MUST NOT be republished or retagged. The tags `v0.12.1`,
   `v0.13.0-latest` and `v1.0.5` have no artifact and MUST NOT be republished or
-  treated as installable (`AGENTS.md`, "Repo Notes").
+  treated as installable (`AGENTS.md`, "Release").
 - The Gatling and GatlingIt configuration artifacts MUST stay unpublished
   (`publishArtifact := false` in `build.sbt`).
+- Signing and Sonatype credentials (`PGP_SECRET`, `PGP_PASSPHRASE`,
+  `SONATYPE_USERNAME`, `SONATYPE_PASSWORD`) live only as GitHub secrets used by
+  `release.yml`; they MUST NOT be committed or used by other workflows.
+- Workflows keep least privilege (`permissions: contents: read` unless a job
+  needs more).
 
 Rationale: Maven Central is immutable; a wrong release cannot be taken back.
 
@@ -153,68 +133,33 @@ Rationale: Maven Central is immutable; a wrong release cannot be taken back.
   MUST NOT be overridden elsewhere.
 - CI MUST NOT restore the sbt 2 task cache or `target/` (the `disk-cache: false`
   and "Discard sbt 2 task cache" steps), so no test is skipped incrementally.
-
-Rationale: sbt 2 caches task results; a restored cache can report green tests
-that never ran.
-
-## Runtime and Build Constraints
-
 - Published for Scala 2.13 (`scalaVersion` in `build.sbt`); runs on Java 17 or
   newer, and CI tests on Java 17 and 21.
 - Builds on sbt 2 at the exact version pinned in `project/build.properties`,
   with `--server` in `.sbtopts`.
 - Formatting is `scalafmt` with `.scalafmt.conf`; CI fails on unformatted code.
 
-## Public Contracts and Consumers
+Rationale: sbt 2 caches task results; a restored cache can report green tests
+that never ran.
 
-- Consumers: external Gatling projects that depend on
-  `org.galaxio:gatling-amqp-plugin_2.13`. `catalog-info.yaml` lists no
-  organization component that depends on this one.
-- Dependencies: `catalog-info.yaml` declares
-  `component:default/spec-kit-galaxio-bootstrap` (process: the Spec Kit kit and
-  the gates arrive by `copier update`). The kit under `.claude/skills`,
-  `.agents/skills` and `.specify/` (except `.specify/memory/`) MUST NOT be edited
-  here; `scripts/check-speckit.sh` fails a PR that does.
-- A change to `catalog-info.yaml` relations or annotations is a compatibility
-  change for the ecosystem and MUST be stated in the PR.
+### IX. Documentation-Only Comments
 
-## Release and Security
+- Comments MUST be used strictly for documentation (public API docs, docstrings, generated or
+  contract documentation), and say why, not what. They MUST NEVER explain hacks, workarounds,
+  or unclear code — fix the underlying code or design instead.
 
-- Signing and Sonatype credentials (`PGP_SECRET`, `PGP_PASSPHRASE`,
-  `SONATYPE_USERNAME`, `SONATYPE_PASSWORD`) live only as GitHub secrets used by
-  `release.yml`; they MUST NOT be committed or used by other workflows.
-- `BACKLOG_READ_TOKEN` is used only by `.github/workflows/linkage.yml`, a
-  workflow that runs no build code; it MUST NOT be passed to a job that runs sbt.
-- Workflows keep least privilege (`permissions: contents: read` unless a job
-  needs more).
-
-## Development Workflow and Quality Gates
-
-- Work enters through the backlog: every PR carries a milestone of this
-  repository and `Part of galax-io/galaxio-sdlc-backlog#N`, checked by
-  `scripts/check-linkage.sh --pr` in `linkage.yml`.
-- Gates a PR MUST pass: scalafmt check, `sbt clean compile`, MiMa, unit and
-  integration tests with coverage, the `AmqpGatlingTest` run, dependency review,
-  the sbt upgrade parity check, `check-linkage.sh` and `check-speckit.sh`.
-- Branch from `main`, rebase only, no force-push to or commits on `main`; merge
-  is the maintainer's decision.
-- A plan's Constitution Check answers yes or no for each principle above; a
-  "no" needs an entry in the plan's Complexity Tracking.
-- **Documentation-only comments:** Code comments MUST be used strictly for
-  documentation (public API docs, docstrings, generated or contract
-  documentation). Comments MUST NEVER be used to explain hacks, workarounds, or
-  unclear code — fix the underlying code or design instead.
+Rationale: a comment that excuses unclear code leaves the defect in place and
+teaches the next reader to live with it.
 
 ## Governance
 
-- This constitution is amended only by a pull request to this repository with
-  the maintainer's explicit approval, carrying an updated Sync Impact Report.
-- Versioning: MAJOR when a principle is removed or redefined, MINOR when a
-  principle or section is added or materially expanded, PATCH for wording that
-  changes no rule.
+- This constitution supersedes every other practice document in the repository; `AGENTS.md`
+  MUST agree with it, and where the two conflict this document wins.
+- It is changed by a pull request that the maintainer merges.
+- Versioning: MAJOR — a principle is removed or redefined incompatibly; MINOR — a principle is
+  added or materially expanded; PATCH — wording with no change of meaning.
+- A plan's Constitution Check names only the principles the change touches.
 - An exception to a principle MUST name an owner and a removal date, and is
   recorded in the plan's Complexity Tracking.
-- Reviewers and the review critic check every spec, plan and PR against this
-  file.
 
-**Version**: 1.1.0 | **Ratified**: 2026-10-20 | **Last Amended**: 2026-12-06
+**Version**: 2.0.0 | **Ratified**: 2026-10-20 | **Last Amended**: 2026-12-13
