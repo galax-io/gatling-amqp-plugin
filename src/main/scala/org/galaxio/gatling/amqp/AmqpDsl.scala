@@ -13,9 +13,17 @@ trait AmqpDsl extends AmqpCheckSupport {
 
   def amqp(requestName: Expression[String]): AmqpDslBuilderBase = AmqpDslBuilderBase(requestName)
 
+  @deprecated(
+    "rabbitmq is replaced in 2.0 by the broker configuration of the protocol; it will be removed there.",
+    since = "1.4.0",
+  )
   def rabbitmq(implicit configuration: GatlingConfiguration): RabbitMQConnectionFactoryBuilderBase.type =
     RabbitMQConnectionFactoryBuilderBase
 
+  @deprecated(
+    "rabbitReceiver is replaced in 2.0 by the broker configuration of the protocol; it will be removed there.",
+    since = "1.4.0",
+  )
   def rabbitReceiver(implicit configuration: GatlingConfiguration): RabbitMQConnectionFactoryBuilderBase.type =
     RabbitMQConnectionFactoryBuilderBase
 
@@ -47,5 +55,6 @@ trait AmqpDsl extends AmqpCheckSupport {
   implicit def amqpConsumeDslBuilder2ActionBuilder(builder: ConsumeDslBuilder): ActionBuilder =
     builder.build()
 
+  @deprecated("The connection factory builder is replaced in 2.0; it will be removed there.", since = "1.4.0")
   implicit def rabbitMQ2ConnectionFactory(builder: RabbitMQConnectionFactoryBuilder): ConnectionFactory = builder.build
 }

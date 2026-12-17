@@ -3,6 +3,10 @@ package org.galaxio.gatling.amqp.javaapi.protocol;
 import scala.Option;
 import scala.None$;
 
+/**
+ * @deprecated The connection factory builder is replaced in 2.0; it will be removed there.
+ */
+@Deprecated(since = "1.4.0")
 public class RabbitMQConnectionFactoryBuilderBase {
     @SuppressWarnings("unchecked")
     private static <T> Option<T> none() {

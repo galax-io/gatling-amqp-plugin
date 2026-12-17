@@ -23,6 +23,10 @@ public final class AmqpDsl {
         return new AmqpDslBuilderBase(org.galaxio.gatling.amqp.Predef.amqp(toStringExpression(requestName)));
     }
 
+    /**
+     * @deprecated rabbitmq is replaced in 2.0 by the broker configuration of the protocol; it will be removed there.
+     */
+    @Deprecated(since = "1.4.0")
     public static RabbitMQConnectionFactoryBuilderBase rabbitmq() {
         return new RabbitMQConnectionFactoryBuilderBase();
     }
