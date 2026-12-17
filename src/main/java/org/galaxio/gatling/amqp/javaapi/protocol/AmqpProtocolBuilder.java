@@ -45,6 +45,10 @@ public class AmqpProtocolBuilder implements ProtocolBuilder{
         return this;
     }
 
+    /**
+     * @deprecated replyTimeout(Long) is replaced by a default reply timeout of the protocol in 2.0.
+     */
+    @Deprecated(since = "1.4.0")
     public AmqpProtocolBuilder replyTimeout(Long timeout) {
         this.wrapped = wrapped.replyTimeout(timeout);
         return this;
@@ -60,6 +64,10 @@ public class AmqpProtocolBuilder implements ProtocolBuilder{
         return this;
     }
 
+    /**
+     * @deprecated usePublisherConfirms is replaced in 2.0, where a publish waits for the broker confirm by default.
+     */
+    @Deprecated(since = "1.4.0")
     public AmqpProtocolBuilder usePublisherConfirms() {
         this.wrapped = wrapped.usePublisherConfirms();
         return this;

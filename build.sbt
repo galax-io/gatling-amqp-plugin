@@ -9,7 +9,7 @@ lazy val root = (project in file("."))
     Gatling / publishArtifact   := false,
     GatlingIt / publishArtifact := false,
     // Binary-compatibility check against the latest published release.
-    mimaPreviousArtifacts       := Set(organization.value %% name.value % "1.3.0"),
+    mimaPreviousArtifacts       := Set(organization.value %% name.value % "1.3.4"),
     libraryDependencies ++= gatling ++ gatlingCore,
     libraryDependencies ++= Seq(
       rabbitmq,
