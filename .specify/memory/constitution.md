@@ -13,7 +13,7 @@ against.
 ### I. Binary Compatibility Is Gated
 
 - A change MUST pass `sbt mimaReportBinaryIssues` against the previous
-  artifact named in `mimaPreviousArtifacts` (`build.sbt`, currently `1.3.4`);
+  artifact named in `mimaPreviousArtifacts` (`build.sbt`, currently `1.4.0`);
   this is a blocking step of `.github/workflows/ci.yml`.
 - A change MUST NOT add MiMa filters or lower `mimaPreviousArtifacts` to make a
   break pass. A deliberate break MUST be approved by the maintainer and ship in a
