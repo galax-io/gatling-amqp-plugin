@@ -5,6 +5,7 @@ metadata:
   description: AMQP protocol plugin for Gatling load testing, supporting publish, request-reply, and consume flows with connection pooling
   annotations:
     github.com/project-slug: galax-io/gatling-amqp-plugin
+    galaxio.io/uses.gatling-picatinny: "process: CI calls its reusable workflow sbt-upgrade-parity"
     galaxio.io/plans.docker-images: "runtime: CI runs the example simulations in the Gatling runtime image"
     galaxio.io/uses.spec-kit-galaxio-bootstrap: "process: created from the template, takes process updates via copier update"
 spec:
@@ -12,4 +13,5 @@ spec:
   lifecycle: production
   owner: galaxio
   dependsOn:
+    - component:default/gatling-picatinny
     - component:default/spec-kit-galaxio-bootstrap
