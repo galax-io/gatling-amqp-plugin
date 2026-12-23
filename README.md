@@ -93,6 +93,8 @@ class AmqpSimulation extends Simulation {
 }
 ```
 
+The `rabbitmq` builder above is deprecated after `1.4.0`; see [Deprecated API](docs/reference/compatibility-and-dependencies.md#deprecated-api) for it and the other deprecated methods.
+
 For full walkthroughs in Scala, Java, and Kotlin (including request-reply), see [Tutorials](docs/tutorials/README.md).
 
 ## Key Defaults
@@ -135,7 +137,7 @@ See the [Scala DSL Reference](docs/reference/scala-dsl.md) and [Java & Kotlin AP
 
 ## Contributing
 
-The build runs on sbt `2.0.12` (pinned in `project/build.properties`), which requires JDK 17 or newer. Published artifacts target Scala `2.13.18`.
+The build runs on sbt `2.1.4` (pinned in `project/build.properties`), which requires JDK 17 or newer. Published artifacts target Scala `2.13.18`.
 
 ```bash
 # Check formatting

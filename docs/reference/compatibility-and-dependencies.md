@@ -14,6 +14,8 @@ Build metadata, published coordinates, runtime dependencies, and binary-compatib
 
 ## Platform and Tooling Matrix
 
+The versions below are those of release `1.4.0`.
+
 | Component | Version | Source |
 |---|---|---|
 | Gatling | `3.13.5` (`3.13.x`) | `project/Dependencies.scala` |
@@ -38,6 +40,17 @@ Build metadata, published coordinates, runtime dependencies, and binary-compatib
 | RabbitMQ Java Client | `com.rabbitmq % amqp-client % 5.37.0` |
 | Apache Commons Pool2 | `org.apache.commons % commons-pool2 % 2.13.1` |
 | FastUUID | `com.eatthepath % fast-uuid % 0.2.0` |
+
+## Deprecated API
+
+These contracts are deprecated in the sources after the `1.4.0` release. The `1.4.0` artifact does not carry the annotations; a build from `main` reports them as deprecated since `1.4.0`. They still work and their behavior is unchanged.
+
+| Deprecated (Scala and Java/Kotlin) | What to use now |
+|---|---|
+| `rabbitmq`, `rabbitReceiver` (Scala only), `RabbitMQConnectionFactoryBuilder`, `RabbitMQConnectionFactoryBuilderBase`, the implicit `rabbitMQ2ConnectionFactory` (Scala only) | Create a `com.rabbitmq.client.ConnectionFactory` and pass it to `connectionFactory(...)`. See [How to connect to RabbitMQ](../how-to/connect-to-rabbitmq.md). |
+| `useSslProtocol()`, `useSslProtocol(protocol)` on the builder | Configure TLS on your own `ConnectionFactory`, as in [Connect with TLS](../how-to/connect-to-rabbitmq.md#connect-with-tls-without-the-builder). |
+| `replyTimeout(...)` on the protocol | No replacement in `1.x`. Keep using it: without it, unanswered requests never time out. |
+| `usePublisherConfirms` | No replacement in `1.x`. Keep using it when a publish must wait for the broker confirm. |
 
 ## Binary Compatibility and Historical Tag Notes
 
