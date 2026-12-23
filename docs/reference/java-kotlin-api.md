@@ -26,13 +26,15 @@ import org.galaxio.gatling.amqp.javaapi.protocol.*
 |---|---|---|---|
 | `amqp()` | `public static AmqpProtocolBuilderBase amqp()` | `AmqpProtocolBuilderBase` | Starts protocol configuration. |
 | `amqp(requestName)` | `public static AmqpDslBuilderBase amqp(String requestName)` | `AmqpDslBuilderBase` | Accepts Gatling EL strings (e.g. `"req-#{id}"`). |
-| `rabbitmq()` | `public static RabbitMQConnectionFactoryBuilderBase rabbitmq()` | `RabbitMQConnectionFactoryBuilderBase` | Starts RabbitMQ connection factory builder. |
+| `rabbitmq()` | `public static RabbitMQConnectionFactoryBuilderBase rabbitmq()` | `RabbitMQConnectionFactoryBuilderBase` | Starts RabbitMQ connection factory builder. Deprecated after `1.4.0`. |
 | `simpleCheck` | `public static AmqpChecks.AmqpCheckTypeWrapper simpleCheck(Function1<AmqpProtocolMessage, Boolean> f)` | `AmqpChecks.AmqpCheckTypeWrapper` | Custom predicate check on `AmqpProtocolMessage`. |
 | `responseCode` | `public static ExtendedCheckBuilder responseCode()` | `ExtendedCheckBuilder` | Builds a response-code check (`notIn(...)`). |
 
 Unlike the Scala DSL, `javaapi.AmqpDsl` does not expose `rabbitReceiver`, `queue(...)`, or `exchange(...)` helper methods. Construct `AmqpQueue` and `AmqpExchange` directly with `new`.
 
 ## `javaapi.protocol`
+
+`connectionFactory(...)` accepts any `com.rabbitmq.client.ConnectionFactory`. The connection factory builder, including both `useSslProtocol` methods, is deprecated after `1.4.0`; so are `replyTimeout` and `usePublisherConfirms`. See [Deprecated API](compatibility-and-dependencies.md#deprecated-api).
 
 ### `RabbitMQConnectionFactoryBuilderBase`
 
@@ -89,10 +91,10 @@ Implements `io.gatling.javaapi.core.ProtocolBuilder`.
 | `matchByCorrelationId` | `public AmqpProtocolBuilder matchByCorrelationId()` | UUID `correlationId` matcher. |
 | `matchByMessage` | `public AmqpProtocolBuilder matchByMessage(Function1<AmqpProtocolMessage, String> extractId)` | Custom matcher. |
 | `responseTransform` | `public AmqpProtocolBuilder responseTransform(Function1<AmqpProtocolMessage, AmqpProtocolMessage> ext)` | Transforms reply message before checks. |
-| `replyTimeout` | `public AmqpProtocolBuilder replyTimeout(Long timeout)` | Reply timeout in ms. |
+| `replyTimeout` | `public AmqpProtocolBuilder replyTimeout(Long timeout)` | Reply timeout in ms. Deprecated, no replacement in `1.x`. |
 | `consumerThreadsCount` | `public AmqpProtocolBuilder consumerThreadsCount(Integer threadCount)` | Default `1`. |
 | `channelPoolSize` | `public AmqpProtocolBuilder channelPoolSize(Integer size)` | Default `16`. |
-| `usePublisherConfirms` | `public AmqpProtocolBuilder usePublisherConfirms()` | Enables publisher confirms (`5000L` ms wait). |
+| `usePublisherConfirms` | `public AmqpProtocolBuilder usePublisherConfirms()` | Enables publisher confirms (`5000L` ms wait). Deprecated, no replacement in `1.x`. |
 | `declare(AmqpQueue)` | `public AmqpProtocolBuilder declare(AmqpQueue q)` | Startup queue declaration (request pool). |
 | `declare(AmqpExchange)` | `public AmqpProtocolBuilder declare(AmqpExchange e)` | Startup exchange declaration (request pool). |
 | `bindQueue` | `public AmqpProtocolBuilder bindQueue(AmqpQueue q, AmqpExchange e, String routingKey, Map<String, Object> args)` | Startup queue binding (request pool); `args` is required. |

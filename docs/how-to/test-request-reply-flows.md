@@ -33,11 +33,13 @@ val amqpConf = amqp
   .replyTimeout(30000)
 ```
 
-Always call `.replyTimeout(millis)` on `AmqpProtocolBuilder` when testing request-reply flows; otherwise timeout scanning is disabled and unmatched requests wait indefinitely.
+Always call `.replyTimeout(millis)` on `AmqpProtocolBuilder` when testing request-reply flows; otherwise timeout scanning is disabled and unmatched requests wait indefinitely. The method is deprecated after `1.4.0` but has no replacement in `1.x`; see [Deprecated API](../reference/compatibility-and-dependencies.md#deprecated-api).
 
 ## Build the request-reply action
 
 Specify the request destination (`queueExchange`, `directExchange`, or `topicExchange`), the reply queue via `.replyExchange(...)`, the payload, and one or more checks:
+
+The `responseCode` check in these examples passes only if the protocol sets a response code with `.responseTransform(...)`, shown in the next section; AMQP itself provides none. Without the transform, remove that line or the request is `KO`.
 
 ### Scala
 

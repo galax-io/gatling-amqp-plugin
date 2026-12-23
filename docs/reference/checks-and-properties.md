@@ -97,3 +97,4 @@ Defined in `org.galaxio.gatling.amqp.checks.AmqpResponseCodeCheckBuilder`:
 - `responseCode` extracts `prepared.responseCode` (`Option[String]`).
 - Adds `.notIn(expected: Expression[Seq[String]])` and `.notIn(expected: String*)` (Java: `notIn(String...)` and `notIn(List<String>)`) on top of Gatling's `CheckBuilder.Find.Default`.
 - When `responseCode` is `None`, `NotInMatcher` fails with `Validator.FoundNothingFailure`.
+- The plugin does not fill `responseCode` from AMQP. In `requestReply`, set it with `.responseTransform(...)` on the protocol; `consume` does not apply the transform, so this check always fails there.

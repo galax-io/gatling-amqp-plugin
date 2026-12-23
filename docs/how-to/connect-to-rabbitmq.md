@@ -4,6 +4,8 @@ Configure `RabbitMQConnectionFactoryBuilder` and `AmqpProtocolBuilder` to match 
 
 ## Configure a single resilient RabbitMQ connection
 
+The `rabbitmq` builder used here is deprecated after `1.4.0`, including `useSslProtocol`. `connectionFactory(...)` also accepts a `com.rabbitmq.client.ConnectionFactory` that you configure yourself, as in [Connect with TLS without the builder](#connect-with-tls-without-the-builder).
+
 If your broker runs behind a load balancer or intermittent network, set connection timeouts, heartbeats, and automatic recovery on the connection factory:
 
 ### Scala
@@ -52,6 +54,46 @@ var amqpConf = amqp()
 ```
 
 To pin a specific TLS version, pass the protocol name to `.useSslProtocol("TLSv1.3")`.
+
+## Connect with TLS without the builder
+
+Configure a `ConnectionFactory` with an `SSLContext` and pass it to `connectionFactory(...)`.
+
+### Scala
+
+```scala
+import com.rabbitmq.client.ConnectionFactory
+import javax.net.ssl.SSLContext
+
+val cf = new ConnectionFactory()
+cf.setHost("broker.example.internal")
+cf.setPort(5671)
+cf.setUsername("perf-user")
+cf.setPassword("secret")
+cf.setVirtualHost("/load")
+cf.useSslProtocol(SSLContext.getDefault)
+
+val amqpConf = amqp.connectionFactory(cf)
+```
+
+### Java
+
+```java
+import com.rabbitmq.client.ConnectionFactory;
+import javax.net.ssl.SSLContext;
+
+var cf = new ConnectionFactory();
+cf.setHost("broker.example.internal");
+cf.setPort(5671);
+cf.setUsername("perf-user");
+cf.setPassword("secret");
+cf.setVirtualHost("/load");
+cf.useSslProtocol(SSLContext.getDefault());
+
+var amqpConf = amqp().connectionFactory(cf);
+```
+
+`SSLContext.getDefault` validates the broker certificate against the JVM trust store, and the client checks that the certificate matches the host name. For a private CA, add it to a trust store and set `-Djavax.net.ssl.trustStore`.
 
 ## Separate publish and reply brokers
 
