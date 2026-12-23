@@ -34,59 +34,103 @@ class TrackerPool(
   ): AmqpMessageTracker =
     trackers.computeIfAbsent(
       sourceQueue,
-      _ => {
-        val actor =
-          system.actorOf(new AmqpMessageTrackerActor(genName("amqpTrackerActor"), statsEngine, clock))
+      _ => subscribe(sourceQueue, listenerThreadCount, messageMatcher, responseTransformer),
+    )
 
-        val entries = mutable.ArrayBuffer.empty[(Channel, String)]
+  private def subscribe(
+      sourceQueue: String,
+      listenerThreadCount: Int,
+      messageMatcher: AmqpMessageMatcher,
+      responseTransformer: Option[AmqpProtocolMessage => AmqpProtocolMessage],
+  ): AmqpMessageTracker = {
+    val actor =
+      system.actorOf(new AmqpMessageTrackerActor(genName("amqpTrackerActor"), statsEngine, clock))
 
-        try {
-          for (_ <- 1 to listenerThreadCount) {
-            val consumerChannel = pool.createConsumerChannel
-            val consumerTag     = consumerChannel.basicConsume(
-              sourceQueue,
-              true,
-              (_: String, message: Delivery) => {
-                val receivedTimestamp = clock.nowMillis
-                val amqpMessage       = AmqpProtocolMessage(message.getProperties, message.getBody)
-                val replyId           = messageMatcher.responseMatchId(amqpMessage)
-                logMessage(
-                  s"Message received AmqpMessageID=${message.getProperties.getMessageId} matchId=$replyId",
-                  amqpMessage,
-                )
-                actor ! MessageConsumed(
-                  replyId,
-                  receivedTimestamp,
-                  responseTransformer.map(_(amqpMessage)).getOrElse(amqpMessage),
-                )
-              },
-              (_: String) => (),
+    val entries = mutable.ArrayBuffer.empty[(Channel, String)]
+
+    try {
+      for (_ <- 1 to listenerThreadCount) {
+        val consumerChannel = pool.createConsumerChannel
+        val consumerTag     = consumerChannel.basicConsume(
+          sourceQueue,
+          true,
+          (_: String, message: Delivery) => {
+            val receivedTimestamp = clock.nowMillis
+            val amqpMessage       = AmqpProtocolMessage(message.getProperties, message.getBody)
+            val replyId           = messageMatcher.responseMatchId(amqpMessage)
+            logMessage(
+              s"Message received AmqpMessageID=${message.getProperties.getMessageId} matchId=$replyId",
+              amqpMessage,
             )
-            entries += ((consumerChannel, consumerTag))
-          }
-        } catch {
-          case e: Throwable =>
-            closeConsumers(entries)
-            throw e
-        }
+            actor ! MessageConsumed(
+              replyId,
+              receivedTimestamp,
+              responseTransformer.map(_(amqpMessage)).getOrElse(amqpMessage),
+            )
+          },
+          (_: String) => (),
+        )
+        entries += ((consumerChannel, consumerTag))
+      }
+    } catch {
+      case e: Throwable =>
+        closeConsumers(entries)
+        throw e
+    }
 
-        consumerEntries.put(sourceQueue, entries)
-        new AmqpMessageTracker(actor)
+    consumerEntries.put(sourceQueue, entries)
+    new AmqpMessageTracker(actor)
+  }
+
+  /** Subscribes to the queue if nobody has yet and counts one more pending request, in one step: in two, another request that
+    * completes in between is the last one and closes the subscription this one is about to use. Every call is paired with
+    * [[decrementPendingAndEvict]].
+    */
+  private[amqp] def acquire(
+      sourceQueue: String,
+      listenerThreadCount: Int,
+      messageMatcher: AmqpMessageMatcher,
+      responseTransformer: Option[AmqpProtocolMessage => AmqpProtocolMessage],
+  ): AmqpMessageTracker =
+    trackers.compute(
+      sourceQueue,
+      (_, current) => {
+        val tracker =
+          if (current != null) current
+          else subscribe(sourceQueue, listenerThreadCount, messageMatcher, responseTransformer)
+        incrementPending(sourceQueue)
+        tracker
       },
     )
 
   def incrementPending(sourceQueue: String): Unit =
     pendingCounts.computeIfAbsent(sourceQueue, _ => new AtomicInteger(0)).incrementAndGet()
 
-  def decrementPendingAndEvict(sourceQueue: String): Unit = {
-    val count = pendingCounts.get(sourceQueue)
-    if (count != null && count.decrementAndGet() == 0) {
-      removeTracker(sourceQueue)
-    }
-  }
+  def decrementPendingAndEvict(sourceQueue: String): Unit =
+    trackers.compute(
+      sourceQueue,
+      (_, current) => {
+        val count = pendingCounts.get(sourceQueue)
+        if (count != null && count.decrementAndGet() == 0) {
+          unsubscribe(sourceQueue)
+          null
+        } else current
+      },
+    )
 
-  def removeTracker(sourceQueue: String): Unit = {
-    trackers.remove(sourceQueue)
+  def removeTracker(sourceQueue: String): Unit =
+    trackers.compute(
+      sourceQueue,
+      (_, _) => {
+        unsubscribe(sourceQueue)
+        null
+      },
+    )
+
+  /** Runs under the lock of the queue's tracker: a new consumer that starts before the old one is cancelled would share the
+    * replies with it.
+    */
+  private def unsubscribe(sourceQueue: String): Unit = {
     pendingCounts.remove(sourceQueue)
     Option(consumerEntries.remove(sourceQueue)).foreach(closeConsumers)
   }

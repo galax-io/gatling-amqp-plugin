@@ -53,11 +53,14 @@ class RequestReplyFailureIntegrationSpec
 
   private def static(value: String): Expression[String] = _ => Success(value)
 
-  /** The request-reply action on real pools, with one stats engine per request. */
+  /** The request-reply action on real pools; `stats` holds the last response. One tracker pool serves every request, as in the
+    * plugin: it keeps the subscription of a request apart from the one that the previous request closes.
+    */
   private class Fixture(
       replyConnectionFactory: ConnectionFactory = newConnectionFactory,
       consumersThreadCount: Int = 1,
       messageMatcher: AmqpMessageMatcher = MessageIdMessageMatcher,
+      publisherConfirms: Boolean = false,
   ) {
     private val protocol    = AmqpProtocol(
       connectionFactory = newConnectionFactory,
@@ -68,19 +71,21 @@ class RequestReplyFailureIntegrationSpec
       messageMatcher = messageMatcher,
       responseTransformer = None,
       initActions = Nil,
+      publisherConfirms = publisherConfirms,
     )
-    private val requestPool = new AmqpConnectionPool(protocol.connectionFactory, consumersThreadCount, 4)
+    private val requestPool = new AmqpConnectionPool(protocol.connectionFactory, consumersThreadCount, 4, publisherConfirms)
     private val replyPool   = new AmqpConnectionPool(protocol.replyConnectionFactory, consumersThreadCount, 4)
+    val stats               = new CapturingStatsEngine
+    private val components  =
+      AmqpComponents(protocol, requestPool, replyPool, new TrackerPool(replyPool, system, stats, clock))
 
     /** Sends one request to `queue` and waits for a reply on `replyQueue`; the result is the session passed to `next`. */
-    def request(queue: String, replyQueue: String, stats: CapturingStatsEngine, silent: Boolean = false): Session = {
+    def request(queue: String, replyQueue: String, silent: Boolean = false): Session = {
       val advanced   = new CompletableFuture[Session]()
       val next       = new Action {
         override def name: String                    = "test-terminal"
         override def execute(session: Session): Unit = advanced.complete(session)
       }
-      val components =
-        AmqpComponents(protocol, requestPool, replyPool, new TrackerPool(replyPool, system, stats, clock))
       val attributes = AmqpAttributes(
         requestName = static("rpc"),
         destination = AmqpQueueExchange(static(queue)),
@@ -138,52 +143,53 @@ class RequestReplyFailureIntegrationSpec
     "record a KO with the broker's reason when the reply queue does not exist" taggedAs DockerTest in
       withFixture(new Fixture) { fixture =>
         declareQueue("rpc_missing_reply")
-        val stats = new CapturingStatsEngine
-
-        val session = fixture.request("rpc_missing_reply", "no.such.queue", stats)
+        val session = fixture.request("rpc_missing_reply", "no.such.queue")
 
         session.isFailed shouldBe true
-        stats.status.get() shouldBe KO
-        stats.code.get() shouldBe Some("500")
-        stats.message.get().getOrElse("") should include("NOT_FOUND - no queue 'no.such.queue'")
+        fixture.stats.status.get() shouldBe KO
+        fixture.stats.code.get() shouldBe Some("500")
+        fixture.stats.message.get().getOrElse("") should include("NOT_FOUND - no queue 'no.such.queue'")
         withChannel(_.messageCount("rpc_missing_reply")) shouldBe 0L // no request without a way to get its reply
       }
 
     "advance without logging a response when silent and the reply queue does not exist" taggedAs DockerTest in
       withFixture(new Fixture) { fixture =>
         declareQueue("rpc_silent")
-        val stats = new CapturingStatsEngine
+        fixture.request("rpc_silent", "no.such.queue", silent = true).isFailed shouldBe true
 
-        fixture.request("rpc_silent", "no.such.queue", stats, silent = true).isFailed shouldBe true
-
-        stats.latch.getCount shouldBe 1L
-        stats.crashes.get() shouldBe 0
+        fixture.stats.latch.getCount shouldBe 1L
+        fixture.stats.crashes.get() shouldBe 0
       }
 
     "succeed once the reply queue exists after a failed attempt" taggedAs DockerTest in
       withFixture(new Fixture) { fixture =>
         declareQueue("rpc_late")
-        fixture.request("rpc_late", "rpc_late_replies", new CapturingStatsEngine).isFailed shouldBe true
+        fixture.request("rpc_late", "rpc_late_replies").isFailed shouldBe true
         declareQueue("rpc_late_replies")
-        val stats = new CapturingStatsEngine
-
         replyingTo("rpc_late_replies") {
-          fixture.request("rpc_late", "rpc_late_replies", stats).isFailed shouldBe false
+          fixture.request("rpc_late", "rpc_late_replies").isFailed shouldBe false
         }
 
-        stats.status.get() shouldBe OK
+        fixture.stats.status.get() shouldBe OK
+      }
+
+    "get a reply that comes before the broker confirms the request" taggedAs DockerTest in
+      withFixture(new Fixture(publisherConfirms = true)) { fixture =>
+        declareQueue("rpc_echo") // the request is its own reply, so it often overtakes the confirm
+
+        val failed = (1 to 200).find(_ => fixture.request("rpc_echo", "rpc_echo").isFailed)
+
+        failed shouldBe None
       }
 
     "record a KO when the message matcher throws" taggedAs DockerTest in {
       val matcher = AmqpProtocolMessageMatcher(_ => throw new IllegalArgumentException("no id in the message"))
       withFixture(new Fixture(messageMatcher = matcher)) { fixture =>
         declareQueue("rpc_matcher")
-        val stats = new CapturingStatsEngine
+        fixture.request("rpc_matcher", "rpc_matcher").isFailed shouldBe true
 
-        fixture.request("rpc_matcher", "rpc_matcher", stats).isFailed shouldBe true
-
-        stats.status.get() shouldBe KO
-        stats.message.get() shouldBe Some("no id in the message")
+        fixture.stats.status.get() shouldBe KO
+        fixture.stats.message.get() shouldBe Some("no id in the message")
       }
     }
 
@@ -192,11 +198,9 @@ class RequestReplyFailureIntegrationSpec
       oneChannel.setRequestedChannelMax(1)
       withFixture(new Fixture(replyConnectionFactory = oneChannel, consumersThreadCount = 2)) { fixture =>
         declareQueue("rpc_partial")
-        val stats = new CapturingStatsEngine
+        fixture.request("rpc_partial", "rpc_partial").isFailed shouldBe true
 
-        fixture.request("rpc_partial", "rpc_partial", stats).isFailed shouldBe true
-
-        stats.status.get() shouldBe KO
+        fixture.stats.status.get() shouldBe KO
         eventually(withChannel(_.consumerCount("rpc_partial")) shouldBe 0L)
       }
     }

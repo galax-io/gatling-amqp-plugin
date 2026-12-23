@@ -44,7 +44,7 @@ class RequestReply(
         val start = clock.nowMillis
         try {
           // Subscribes to the reply queue on its first use, so a missing queue fails here.
-          val tracker = components.trackerPool.tracker(
+          val tracker = components.trackerPool.acquire(
             qName,
             components.protocol.consumersThreadCount,
             components.protocol.messageMatcher,
@@ -71,10 +71,16 @@ class RequestReply(
       tracker: AmqpMessageTracker,
   ): Unit = {
     val trackerPool = components.trackerPool
-    trackerPool.incrementPending(qName)
     try {
       val id = components.protocol.messageMatcher.requestMatchId(msg)
-      publisher.publish(msg, session)
+      // Before publishing: the reply can come before `publish` returns, above all when it waits for a confirm.
+      tracker.register(id)
+      try publisher.publish(msg, session)
+      catch {
+        case e: Throwable =>
+          tracker.unregister(id)
+          throw e
+      }
       if (logger.underlying.isDebugEnabled) {
         logMessage(s"Message sent user=${session.userId} AMQPMessageID=${msg.messageId}", msg)
       }
