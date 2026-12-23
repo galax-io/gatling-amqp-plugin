@@ -9,7 +9,7 @@ import io.gatling.core.check.Check
 import io.gatling.core.session.Session
 import io.gatling.core.stats.StatsEngine
 import org.galaxio.gatling.amqp.AmqpCheck
-import org.galaxio.gatling.amqp.client.AmqpMessageTrackerActor.{MessageConsumed, MessagePublished, TimeoutScan}
+import org.galaxio.gatling.amqp.client.AmqpMessageTrackerActor._
 import org.galaxio.gatling.amqp.request.AmqpProtocolMessage
 
 import com.typesafe.scalalogging.StrictLogging
@@ -39,6 +39,10 @@ object AmqpMessageTrackerActor {
       message: AmqpProtocolMessage,
   ) extends AmqpMessage
 
+  private[client] final case class RequestRegistered(matchId: String) extends AmqpMessage
+
+  private[client] final case class RequestUnregistered(matchId: String) extends AmqpMessage
+
   case object TimeoutScan extends AmqpMessage
 }
 
@@ -46,6 +50,8 @@ class AmqpMessageTrackerActor(name: String, statsEngine: StatsEngine, clock: Clo
     extends Actor[AmqpMessageTrackerActor.AmqpMessage](name) with StrictLogging {
 
   private val sentMessages                 = mutable.HashMap.empty[String, MessagePublished]
+  // Requests being published, each with its reply if that has already come.
+  private val registeredRequests           = mutable.HashMap.empty[String, Option[MessageConsumed]]
   private val timedOutMessages             = mutable.ArrayBuffer.empty[MessagePublished]
   private var periodicTimeoutScanTriggered = false
 
@@ -58,22 +64,34 @@ class AmqpMessageTrackerActor(name: String, statsEngine: StatsEngine, clock: Clo
     }
 
   override def init(): Behavior[AmqpMessageTrackerActor.AmqpMessage] = {
-    // message was sent; add the timestamps to the map
+    case RequestRegistered(matchId) =>
+      registeredRequests += matchId -> None
+      stay
+
+    case RequestUnregistered(matchId) =>
+      registeredRequests -= matchId
+      stay
+
+    // message was sent; complete it if its reply has already come, else add the timestamps to the map
     case messageSent: MessagePublished =>
-      sentMessages += messageSent.matchId -> messageSent
-      if (messageSent.replyTimeout > 0) {
-        triggerPeriodicTimeoutScan()
+      registeredRequests.remove(messageSent.matchId).flatten match {
+        case Some(reply) => complete(messageSent, reply)
+        case None        =>
+          sentMessages += messageSent.matchId -> messageSent
+          if (messageSent.replyTimeout > 0) {
+            triggerPeriodicTimeoutScan()
+          }
       }
       stay
 
     // message was received; publish stats and remove from the map
-    case MessageConsumed(matchId, received, message) =>
+    case reply @ MessageConsumed(matchId, _, _) =>
       // if key is missing, message was already acked and is a dup, or request timeout
       sentMessages.remove(matchId) match {
-        case Some(MessagePublished(_, sent, _, checks, session, next, requestName, silent, onComplete)) =>
-          processMessage(session, sent, received, checks, message, next, requestName, silent)
-          onComplete.foreach(_())
-        case None                                                                                       =>
+        case Some(messageSent)                                      => complete(messageSent, reply)
+        case None if registeredRequests.get(matchId).contains(None) =>
+          registeredRequests += matchId -> Some(reply)
+        case None                                                   =>
           logger.debug(s"Received reply for unknown or already-handled matchId: $matchId")
       }
       stay
@@ -108,6 +126,13 @@ class AmqpMessageTrackerActor(name: String, statsEngine: StatsEngine, clock: Clo
       }
       timedOutMessages.clear()
       stay
+  }
+
+  /** The response time is counted from the end of publishing. A reply that came before it took no time after it. */
+  private def complete(request: MessagePublished, reply: MessageConsumed): Unit = {
+    import request._
+    processMessage(session, math.min(sent, reply.received), reply.received, checks, reply.message, next, requestName, silent)
+    onComplete.foreach(_())
   }
 
   private def executeNext(

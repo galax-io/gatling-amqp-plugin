@@ -58,6 +58,7 @@ class RequestReplyFailureIntegrationSpec
       replyConnectionFactory: ConnectionFactory = newConnectionFactory,
       consumersThreadCount: Int = 1,
       messageMatcher: AmqpMessageMatcher = MessageIdMessageMatcher,
+      publisherConfirms: Boolean = false,
   ) {
     private val protocol    = AmqpProtocol(
       connectionFactory = newConnectionFactory,
@@ -68,8 +69,9 @@ class RequestReplyFailureIntegrationSpec
       messageMatcher = messageMatcher,
       responseTransformer = None,
       initActions = Nil,
+      publisherConfirms = publisherConfirms,
     )
-    private val requestPool = new AmqpConnectionPool(protocol.connectionFactory, consumersThreadCount, 4)
+    private val requestPool = new AmqpConnectionPool(protocol.connectionFactory, consumersThreadCount, 4, publisherConfirms)
     private val replyPool   = new AmqpConnectionPool(protocol.replyConnectionFactory, consumersThreadCount, 4)
 
     /** Sends one request to `queue` and waits for a reply on `replyQueue`; the result is the session passed to `next`. */
@@ -172,6 +174,15 @@ class RequestReplyFailureIntegrationSpec
         }
 
         stats.status.get() shouldBe OK
+      }
+
+    "get a reply that comes before the broker confirms the request" taggedAs DockerTest in
+      withFixture(new Fixture(publisherConfirms = true)) { fixture =>
+        declareQueue("rpc_echo") // the request is its own reply, so it often overtakes the confirm
+
+        val failed = (1 to 200).find(_ => fixture.request("rpc_echo", "rpc_echo", new CapturingStatsEngine).isFailed)
+
+        failed shouldBe None
       }
 
     "record a KO when the message matcher throws" taggedAs DockerTest in {
