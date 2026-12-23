@@ -5,7 +5,7 @@ import com.rabbitmq.client.ConnectionFactory;
 /**
  * @deprecated The connection factory builder is replaced in 2.0; it will be removed there.
  */
-@Deprecated(since = "1.4.0")
+@Deprecated(since = "1.5.0")
 public class RabbitMQConnectionFactoryBuilder{
     private org.galaxio.gatling.amqp.protocol.RabbitMQConnectionFactoryBuilder wrapped;
 
@@ -64,18 +64,18 @@ public class RabbitMQConnectionFactoryBuilder{
     }
 
     /**
-     * @deprecated useSslProtocol trusts any certificate; 2.0 verifies the host name by default and drops it.
+     * @deprecated useSslProtocol is replaced by a TLS setting of the broker configuration in 2.0; it will be removed there.
      */
-    @Deprecated(since = "1.4.0")
+    @Deprecated(since = "1.5.0")
     public RabbitMQConnectionFactoryBuilder useSslProtocol(){
         this.wrapped = wrapped.useSslProtocol();
         return this;
     }
 
     /**
-     * @deprecated useSslProtocol trusts any certificate; 2.0 verifies the host name by default and drops it.
+     * @deprecated useSslProtocol is replaced by a TLS setting of the broker configuration in 2.0; it will be removed there.
      */
-    @Deprecated(since = "1.4.0")
+    @Deprecated(since = "1.5.0")
     public RabbitMQConnectionFactoryBuilder useSslProtocol(String protocol){
         this.wrapped = wrapped.useSslProtocol(protocol);
         return this;

@@ -33,7 +33,7 @@ val amqpConf = amqp
   .replyTimeout(30000)
 ```
 
-Always call `.replyTimeout(millis)` on `AmqpProtocolBuilder` when testing request-reply flows; otherwise timeout scanning is disabled and unmatched requests wait indefinitely. The method is deprecated after `1.4.0` but has no replacement in `1.x`; see [Deprecated API](../reference/compatibility-and-dependencies.md#deprecated-api).
+Always call `.replyTimeout(millis)` on `AmqpProtocolBuilder` when testing request-reply flows; otherwise timeout scanning is disabled and unmatched requests wait indefinitely. The method is deprecated since `1.5.0` but has no replacement in `1.x`; see [Deprecated API](../reference/compatibility-and-dependencies.md#deprecated-api).
 
 ## Build the request-reply action
 

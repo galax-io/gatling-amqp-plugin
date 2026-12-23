@@ -43,12 +43,12 @@ The versions below are those of release `1.4.0`.
 
 ## Deprecated API
 
-These contracts are deprecated in the sources after the `1.4.0` release. The `1.4.0` artifact does not carry the annotations; a build from `main` reports them as deprecated since `1.4.0`. They still work and their behavior is unchanged.
+These contracts are deprecated since `1.5.0`, the next release. The `1.4.0` artifact does not carry the annotations. They still work and their behavior is unchanged.
 
 | Deprecated (Scala and Java/Kotlin) | What to use now |
 |---|---|
 | `rabbitmq`, `rabbitReceiver` (Scala only), `RabbitMQConnectionFactoryBuilder`, `RabbitMQConnectionFactoryBuilderBase`, the implicit `rabbitMQ2ConnectionFactory` (Scala only) | Create a `com.rabbitmq.client.ConnectionFactory` and pass it to `connectionFactory(...)`. See [How to connect to RabbitMQ](../how-to/connect-to-rabbitmq.md). |
-| `useSslProtocol()`, `useSslProtocol(protocol)` on the builder | Configure TLS on your own `ConnectionFactory`, as in [Connect with TLS](../how-to/connect-to-rabbitmq.md#connect-with-tls-without-the-builder). |
+| `useSslProtocol()`, `useSslProtocol(protocol)` on the builder | Configure TLS on your own `ConnectionFactory`, as in [Connect with TLS](../how-to/connect-to-rabbitmq.md#connect-with-tls-without-the-builder). Both ways reject an untrusted certificate and a wrong host name. |
 | `replyTimeout(...)` on the protocol | No replacement in `1.x`. Keep using it: without it, unanswered requests never time out. |
 | `usePublisherConfirms` | No replacement in `1.x`. Keep using it when a publish must wait for the broker confirm. |
 

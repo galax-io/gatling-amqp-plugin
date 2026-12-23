@@ -39,7 +39,7 @@ amqp("publish-order").publish.queueExchange("orders").textMessage("payload")
 
 ### `rabbitmq` / `rabbitReceiver`
 
-Deprecated after `1.4.0`, see [Deprecated API](compatibility-and-dependencies.md#deprecated-api).
+Deprecated since `1.5.0`, see [Deprecated API](compatibility-and-dependencies.md#deprecated-api).
 
 - **Signature:**
   - `def rabbitmq(implicit configuration: GatlingConfiguration): RabbitMQConnectionFactoryBuilderBase.type`
@@ -97,11 +97,11 @@ Defined on `AmqpDsl`:
 - `amqpPublishDslBuilder2ActionBuilder(builder: PublishDslBuilder): ActionBuilder`
 - `amqpRequestReplyDslBuilder2ActionBuilder(builder: RequestReplyDslBuilder): ActionBuilder`
 - `amqpConsumeDslBuilder2ActionBuilder(builder: ConsumeDslBuilder): ActionBuilder`
-- `rabbitMQ2ConnectionFactory(builder: RabbitMQConnectionFactoryBuilder): ConnectionFactory` (deprecated after `1.4.0`)
+- `rabbitMQ2ConnectionFactory(builder: RabbitMQConnectionFactoryBuilder): ConnectionFactory` (deprecated since `1.5.0`)
 
 ## Connection Factory Configuration
 
-Defined in `org.galaxio.gatling.amqp.protocol`. `connectionFactory(...)` accepts any `com.rabbitmq.client.ConnectionFactory`; the builder below, including both `useSslProtocol` methods, is deprecated after `1.4.0`, see [Deprecated API](compatibility-and-dependencies.md#deprecated-api).
+Defined in `org.galaxio.gatling.amqp.protocol`. `connectionFactory(...)` accepts any `com.rabbitmq.client.ConnectionFactory`; the builder below, including both `useSslProtocol` methods, is deprecated since `1.5.0`, see [Deprecated API](compatibility-and-dependencies.md#deprecated-api).
 
 ### `RabbitMQConnectionFactoryBuilderBase`
 
@@ -159,10 +159,10 @@ Defined in `org.galaxio.gatling.amqp.protocol`.
 | `matchByCorrelationId` | `def matchByCorrelationId: AmqpProtocolBuilder` | `MessageIdMessageMatcher` | Generates a UUID `correlationId` on request and matches replies using `correlationId`. |
 | `matchByMessage` | `def matchByMessage(extractId: AmqpProtocolMessage => String): AmqpProtocolBuilder` | `MessageIdMessageMatcher` | Matches replies using `AmqpProtocolMessageMatcher(extractId)`. |
 | `responseTransform` | `def responseTransform(ext: AmqpProtocolMessage => AmqpProtocolMessage): AmqpProtocolBuilder` | `None` | Transforms received `requestReply` response messages before checks run. |
-| `replyTimeout` | `def replyTimeout(timeout: Long): AmqpProtocolBuilder` | `None` (`0L` — disabled) | Sets `requestReply` timeout in milliseconds. Values `<= 0` disable timeout scanning. Deprecated after `1.4.0`, no replacement in `1.x`. |
+| `replyTimeout` | `def replyTimeout(timeout: Long): AmqpProtocolBuilder` | `None` (`0L` — disabled) | Sets `requestReply` timeout in milliseconds. Values `<= 0` disable timeout scanning. Deprecated since `1.5.0`, no replacement in `1.x`. |
 | `consumerThreadsCount` | `def consumerThreadsCount(threadCount: Int): AmqpProtocolBuilder` | `1` | Sets executor threads per `AmqpConnectionPool` and consumer channels created per reply queue in `TrackerPool`. |
 | `channelPoolSize` | `def channelPoolSize(size: Int): AmqpProtocolBuilder` | `16` | Sets `maxTotal` on Commons Pool `GenericObjectPool` for both request and reply pools. |
-| `usePublisherConfirms` | `def usePublisherConfirms: AmqpProtocolBuilder` | `false` | Enables `confirmSelect()` on request-pool channels and calls `waitForConfirmsOrDie(5000L)` after `basicPublish`. Deprecated after `1.4.0`, no replacement in `1.x`. |
+| `usePublisherConfirms` | `def usePublisherConfirms: AmqpProtocolBuilder` | `false` | Enables `confirmSelect()` on request-pool channels and calls `waitForConfirmsOrDie(5000L)` after `basicPublish`. Deprecated since `1.5.0`, no replacement in `1.x`. |
 | `declare(q)` | `def declare(q: AmqpQueue): AmqpProtocolBuilder` | `Nil` | Appends `QueueDeclare(q)` to `initActions` (executed on the request pool at startup). |
 | `declare(e)` | `def declare(e: AmqpExchange): AmqpProtocolBuilder` | `Nil` | Appends `ExchangeDeclare(e)` to `initActions` (executed on the request pool at startup). |
 | `bindQueue` | `def bindQueue(q: AmqpQueue, e: AmqpExchange, routingKey: String, args: Map[String, Any] = Map.empty): AmqpProtocolBuilder` | `Nil` | Appends `BindQueue(q.name, e.name, routingKey, args)` to `initActions`. |

@@ -2,7 +2,7 @@
 
 These step-by-step lessons guide you through running RabbitMQ locally, writing a working Gatling AMQP simulation from scratch, and observing the output in the broker and Gatling report.
 
-The lessons use the `rabbitmq` connection builder and, for request-reply, `replyTimeout`. Both work in `1.4.0` and are deprecated after it; see [Deprecated API](../reference/compatibility-and-dependencies.md#deprecated-api).
+The lessons use the `rabbitmq` connection builder and, for request-reply, `replyTimeout`. Both work in `1.4.0` and are deprecated since `1.5.0`; see [Deprecated API](../reference/compatibility-and-dependencies.md#deprecated-api).
 
 ## Publishing your first message
 

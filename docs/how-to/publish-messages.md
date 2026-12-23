@@ -51,7 +51,7 @@ val amqpConf = amqp
   .usePublisherConfirms
 ```
 
-`usePublisherConfirms` is deprecated after `1.4.0` and has no replacement in `1.x`, so keep using it; see [Deprecated API](../reference/compatibility-and-dependencies.md#deprecated-api).
+`usePublisherConfirms` is deprecated since `1.5.0` and has no replacement in `1.x`, so keep using it; see [Deprecated API](../reference/compatibility-and-dependencies.md#deprecated-api).
 
 With publisher confirms enabled, each publish waits up to 5000 ms (`waitForConfirmsOrDie`). If confirmation times out or the broker nacks or closes the channel, Gatling records the request as `KO` and marks the user session as failed.
 

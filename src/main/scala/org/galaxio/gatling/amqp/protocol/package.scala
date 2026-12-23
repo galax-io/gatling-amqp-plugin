@@ -37,7 +37,7 @@ package object protocol {
     override def responseMatchId(msg: AmqpProtocolMessage): String = extractId(msg)
   }
 
-  @deprecated("The connection factory builder is replaced in 2.0; it will be removed there.", since = "1.4.0")
+  @deprecated("The connection factory builder is replaced in 2.0; it will be removed there.", since = "1.5.0")
   case object RabbitMQConnectionFactoryBuilderBase {
     def host(host: String): RabbitMQConnectionFactoryBuilder = RabbitMQConnectionFactoryBuilder(host = Some(host))
 
