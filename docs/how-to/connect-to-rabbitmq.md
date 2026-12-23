@@ -4,7 +4,7 @@ Configure `RabbitMQConnectionFactoryBuilder` and `AmqpProtocolBuilder` to match 
 
 ## Configure a single resilient RabbitMQ connection
 
-The `rabbitmq` builder used here is deprecated after `1.4.0`, including `useSslProtocol`. `connectionFactory(...)` also accepts a `com.rabbitmq.client.ConnectionFactory` that you configure yourself, as in [Connect with TLS without the builder](#connect-with-tls-without-the-builder).
+The `rabbitmq` builder used here is deprecated since `1.5.0`, including `useSslProtocol`. `connectionFactory(...)` also accepts a `com.rabbitmq.client.ConnectionFactory` that you configure yourself, as in [Connect with TLS without the builder](#connect-with-tls-without-the-builder).
 
 If your broker runs behind a load balancer or intermittent network, set connection timeouts, heartbeats, and automatic recovery on the connection factory:
 

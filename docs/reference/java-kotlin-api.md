@@ -26,7 +26,7 @@ import org.galaxio.gatling.amqp.javaapi.protocol.*
 |---|---|---|---|
 | `amqp()` | `public static AmqpProtocolBuilderBase amqp()` | `AmqpProtocolBuilderBase` | Starts protocol configuration. |
 | `amqp(requestName)` | `public static AmqpDslBuilderBase amqp(String requestName)` | `AmqpDslBuilderBase` | Accepts Gatling EL strings (e.g. `"req-#{id}"`). |
-| `rabbitmq()` | `public static RabbitMQConnectionFactoryBuilderBase rabbitmq()` | `RabbitMQConnectionFactoryBuilderBase` | Starts RabbitMQ connection factory builder. Deprecated after `1.4.0`. |
+| `rabbitmq()` | `public static RabbitMQConnectionFactoryBuilderBase rabbitmq()` | `RabbitMQConnectionFactoryBuilderBase` | Starts RabbitMQ connection factory builder. Deprecated since `1.5.0`. |
 | `simpleCheck` | `public static AmqpChecks.AmqpCheckTypeWrapper simpleCheck(Function1<AmqpProtocolMessage, Boolean> f)` | `AmqpChecks.AmqpCheckTypeWrapper` | Custom predicate check on `AmqpProtocolMessage`. |
 | `responseCode` | `public static ExtendedCheckBuilder responseCode()` | `ExtendedCheckBuilder` | Builds a response-code check (`notIn(...)`). |
 
@@ -34,7 +34,7 @@ Unlike the Scala DSL, `javaapi.AmqpDsl` does not expose `rabbitReceiver`, `queue
 
 ## `javaapi.protocol`
 
-`connectionFactory(...)` accepts any `com.rabbitmq.client.ConnectionFactory`. The connection factory builder, including both `useSslProtocol` methods, is deprecated after `1.4.0`; so are `replyTimeout` and `usePublisherConfirms`. See [Deprecated API](compatibility-and-dependencies.md#deprecated-api).
+`connectionFactory(...)` accepts any `com.rabbitmq.client.ConnectionFactory`. The connection factory builder, including both `useSslProtocol` methods, is deprecated since `1.5.0`; so are `replyTimeout` and `usePublisherConfirms`. See [Deprecated API](compatibility-and-dependencies.md#deprecated-api).
 
 ### `RabbitMQConnectionFactoryBuilderBase`
 

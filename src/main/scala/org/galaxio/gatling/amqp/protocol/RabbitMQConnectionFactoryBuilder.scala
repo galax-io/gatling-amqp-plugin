@@ -2,7 +2,7 @@ package org.galaxio.gatling.amqp.protocol
 
 import com.rabbitmq.client.ConnectionFactory
 
-@deprecated("The connection factory builder is replaced in 2.0; it will be removed there.", since = "1.4.0")
+@deprecated("The connection factory builder is replaced in 2.0; it will be removed there.", since = "1.5.0")
 case class RabbitMQConnectionFactoryBuilder(
     host: Option[String] = None,
     port: Option[Int] = None,
@@ -48,11 +48,17 @@ case class RabbitMQConnectionFactoryBuilder(
   def requestedChannelMax(max: Int): RabbitMQConnectionFactoryBuilder =
     this.copy(requestedChannelMax = Some(max))
 
-  @deprecated("useSslProtocol() trusts any certificate; 2.0 verifies the host name by default and drops it.", since = "1.4.0")
+  @deprecated(
+    "useSslProtocol is replaced by a TLS setting of the broker configuration in 2.0; it will be removed there.",
+    since = "1.5.0",
+  )
   def useSslProtocol(): RabbitMQConnectionFactoryBuilder =
     this.copy(useSsl = true)
 
-  @deprecated("useSslProtocol is replaced by a TLS setting with host name verification in 2.0.", since = "1.4.0")
+  @deprecated(
+    "useSslProtocol is replaced by a TLS setting of the broker configuration in 2.0; it will be removed there.",
+    since = "1.5.0",
+  )
   def useSslProtocol(protocol: String): RabbitMQConnectionFactoryBuilder =
     this.copy(useSsl = true, sslProtocol = Some(protocol))
 

@@ -35,13 +35,13 @@ case class AmqpProtocolBuilder(
   private def messageMatcher(matcher: AmqpMessageMatcher) =
     copy(messageMatcher = matcher)
 
-  @deprecated("replyTimeout(Long) is replaced by a default reply timeout of the protocol in 2.0.", since = "1.4.0")
+  @deprecated("replyTimeout(Long) is replaced by a default reply timeout of the protocol in 2.0.", since = "1.5.0")
   def replyTimeout(timeout: Long): AmqpProtocolBuilder            = copy(replyTimeout = Some(timeout))
   def consumerThreadsCount(threadCount: Int): AmqpProtocolBuilder = copy(consumerThreadsCount = threadCount)
   def channelPoolSize(size: Int): AmqpProtocolBuilder             = copy(channelPoolSize = size)
   @deprecated(
     "usePublisherConfirms is replaced in 2.0, where a publish waits for the broker confirm by default.",
-    since = "1.4.0",
+    since = "1.5.0",
   )
   def usePublisherConfirms: AmqpProtocolBuilder                   = copy(publisherConfirms = true)
 

@@ -26,7 +26,7 @@ public final class AmqpDsl {
     /**
      * @deprecated rabbitmq is replaced in 2.0 by the broker configuration of the protocol; it will be removed there.
      */
-    @Deprecated(since = "1.4.0")
+    @Deprecated(since = "1.5.0")
     public static RabbitMQConnectionFactoryBuilderBase rabbitmq() {
         return new RabbitMQConnectionFactoryBuilderBase();
     }

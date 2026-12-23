@@ -93,7 +93,7 @@ class AmqpSimulation extends Simulation {
 }
 ```
 
-The `rabbitmq` builder above is deprecated after `1.4.0`; see [Deprecated API](docs/reference/compatibility-and-dependencies.md#deprecated-api) for it and the other deprecated methods.
+The `rabbitmq` builder above is deprecated since `1.5.0`; see [Deprecated API](docs/reference/compatibility-and-dependencies.md#deprecated-api) for it and the other deprecated methods.
 
 For full walkthroughs in Scala, Java, and Kotlin (including request-reply), see [Tutorials](docs/tutorials/README.md).
 
