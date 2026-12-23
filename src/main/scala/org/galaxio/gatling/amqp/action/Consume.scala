@@ -85,8 +85,9 @@ class Consume(
 
     attempt match {
       case Left(e) =>
-        logger.error(e.getMessage, e)
-        logResult(session, KO, Some("500"), Some(e.getMessage))
+        val reason = failureReason(e)
+        logger.error(s"Failed to consume for request '$requestNameString' (queue: $queueName): $reason", e)
+        logResult(session, KO, Some("500"), Some(reason))
         next ! session.markAsFailed
 
       case Right(response) if response != null =>

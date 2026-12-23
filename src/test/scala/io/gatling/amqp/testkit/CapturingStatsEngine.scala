@@ -7,7 +7,7 @@ import io.gatling.core.session.GroupBlock
 import io.gatling.core.stats.StatsEngine
 
 import java.util.concurrent.CountDownLatch
-import java.util.concurrent.atomic.AtomicReference
+import java.util.concurrent.atomic.{AtomicInteger, AtomicReference}
 
 /** Test double that captures the single logResponse a request action emits and signals completion via a latch.
   *
@@ -18,6 +18,8 @@ final class CapturingStatsEngine extends StatsEngine {
   val latch: CountDownLatch                    = new CountDownLatch(1)
   val status: AtomicReference[Status]          = new AtomicReference[Status]()
   val message: AtomicReference[Option[String]] = new AtomicReference[Option[String]](None)
+  val crashes: AtomicInteger                   = new AtomicInteger()
+  val code: AtomicReference[Option[String]]    = new AtomicReference[Option[String]](None)
 
   override def logResponse(
       scenario: String,
@@ -31,6 +33,7 @@ final class CapturingStatsEngine extends StatsEngine {
   ): Unit = {
     status.set(st)
     message.set(msg)
+    code.set(responseCode)
     latch.countDown()
   }
 
@@ -39,5 +42,6 @@ final class CapturingStatsEngine extends StatsEngine {
   override def logUserStart(scenario: String): Unit                                                              = ()
   override def logUserEnd(scenario: String): Unit                                                                = ()
   override def logGroupEnd(scenario: String, group: GroupBlock, exitTimestamp: Long): Unit                       = ()
-  override def logRequestCrash(scenario: String, groups: List[String], requestName: String, error: String): Unit = ()
+  override def logRequestCrash(scenario: String, groups: List[String], requestName: String, error: String): Unit =
+    crashes.incrementAndGet()
 }

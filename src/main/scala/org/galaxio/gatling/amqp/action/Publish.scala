@@ -40,7 +40,8 @@ class Publish(
       next ! session
     } catch {
       case e: Throwable =>
-        logger.error(s"Failed to publish message for request '$requestNameString': ${e.getMessage}", e)
+        val reason = failureReason(e)
+        logger.error(s"Failed to publish message for request '$requestNameString': $reason", e)
         if (!attributes.silent)
           statsEngine.logResponse(
             session.scenario,
@@ -50,7 +51,7 @@ class Publish(
             clock.nowMillis,
             KO,
             Some("500"),
-            Some(e.getMessage),
+            Some(reason),
           )
         next ! session.markAsFailed
     }

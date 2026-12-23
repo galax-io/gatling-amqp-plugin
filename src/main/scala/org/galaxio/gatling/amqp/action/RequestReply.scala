@@ -8,7 +8,7 @@ import io.gatling.core.actor.ActorRef
 import io.gatling.core.controller.throttle.Throttler
 import io.gatling.core.session.Session
 import io.gatling.core.stats.StatsEngine
-import org.galaxio.gatling.amqp.client.AmqpPublisher
+import org.galaxio.gatling.amqp.client.{AmqpMessageTracker, AmqpPublisher}
 import org.galaxio.gatling.amqp.protocol.AmqpComponents
 import org.galaxio.gatling.amqp.request._
 
@@ -41,63 +41,73 @@ class RequestReply(
   ): Unit =
     resolveDestination(replyDestination, session) match {
       case Success(qName)        =>
-        val trackerPool = components.trackerPool
-        val tracker     = trackerPool.tracker(
-          qName,
-          components.protocol.consumersThreadCount,
-          components.protocol.messageMatcher,
-          components.protocol.responseTransformer,
-        )
-        trackerPool.incrementPending(qName)
-        val id          = components.protocol.messageMatcher.requestMatchId(msg)
-        val now         = clock.nowMillis
+        val start = clock.nowMillis
         try {
-          publisher.publish(msg, session)
-          if (logger.underlying.isDebugEnabled) {
-            logMessage(s"Message sent user=${session.userId} AMQPMessageID=${msg.messageId}", msg)
-          }
-          tracker.track(
-            id,
-            clock.nowMillis,
-            replyTimeout,
-            attributes.checks,
-            session,
-            next,
-            requestNameString,
-            attributes.silent,
-            onComplete = Some(() => trackerPool.decrementPendingAndEvict(qName)),
+          // Subscribes to the reply queue on its first use, so a missing queue fails here.
+          val tracker = components.trackerPool.tracker(
+            qName,
+            components.protocol.consumersThreadCount,
+            components.protocol.messageMatcher,
+            components.protocol.responseTransformer,
           )
+          publishAndTrack(requestNameString, msg, session, publisher, qName, tracker)
         } catch {
           case e: Throwable =>
-            trackerPool.decrementPendingAndEvict(qName)
-            logger.error(s"Failed to send request-reply for '$requestNameString' (reply queue: $qName): ${e.getMessage}", e)
-            if (!attributes.silent)
-              statsEngine.logResponse(
-                session.scenario,
-                session.groups,
-                requestNameString,
-                now,
-                clock.nowMillis,
-                KO,
-                Some("500"),
-                Some(e.getMessage),
-              )
-            next ! session.markAsFailed
+            val reason = failureReason(e)
+            logger.error(s"Failed to send request-reply for '$requestNameString' (reply queue: $qName): $reason", e)
+            fail(requestNameString, session, start, reason)
         }
       case Failure(errorMessage) =>
-        val now = clock.nowMillis
         logger.error(s"Failed to resolve reply destination: $errorMessage")
-        if (!attributes.silent)
-          statsEngine.logResponse(
-            session.scenario,
-            session.groups,
-            requestNameString,
-            now,
-            clock.nowMillis,
-            KO,
-            Some("500"),
-            Some(errorMessage),
-          )
-        next ! session.markAsFailed
+        fail(requestNameString, session, clock.nowMillis, errorMessage)
     }
+
+  private def publishAndTrack(
+      requestNameString: String,
+      msg: AmqpProtocolMessage,
+      session: Session,
+      publisher: AmqpPublisher,
+      qName: String,
+      tracker: AmqpMessageTracker,
+  ): Unit = {
+    val trackerPool = components.trackerPool
+    trackerPool.incrementPending(qName)
+    try {
+      val id = components.protocol.messageMatcher.requestMatchId(msg)
+      publisher.publish(msg, session)
+      if (logger.underlying.isDebugEnabled) {
+        logMessage(s"Message sent user=${session.userId} AMQPMessageID=${msg.messageId}", msg)
+      }
+      tracker.track(
+        id,
+        clock.nowMillis,
+        replyTimeout,
+        attributes.checks,
+        session,
+        next,
+        requestNameString,
+        attributes.silent,
+        onComplete = Some(() => trackerPool.decrementPendingAndEvict(qName)),
+      )
+    } catch {
+      case e: Throwable =>
+        trackerPool.decrementPendingAndEvict(qName)
+        throw e
+    }
+  }
+
+  private def fail(requestNameString: String, session: Session, start: Long, reason: String): Unit = {
+    if (!attributes.silent)
+      statsEngine.logResponse(
+        session.scenario,
+        session.groups,
+        requestNameString,
+        start,
+        clock.nowMillis,
+        KO,
+        Some("500"),
+        Some(reason),
+      )
+    next ! session.markAsFailed
+  }
 }

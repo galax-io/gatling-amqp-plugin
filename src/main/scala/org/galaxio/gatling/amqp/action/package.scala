@@ -12,4 +12,15 @@ package object action {
     }
   }
 
+  /** The first message along the cause chain. The RabbitMQ client wraps the broker's answer in an `IOException` without a
+    * message of its own, and Gatling's log writer cannot take a null one.
+    */
+  private[action] def failureReason(e: Throwable): String =
+    Iterator
+      .iterate(e)(_.getCause)
+      .takeWhile(_ != null)
+      .map(_.getMessage)
+      .find(message => message != null && message.nonEmpty)
+      .getOrElse(e.getClass.getName)
+
 }
