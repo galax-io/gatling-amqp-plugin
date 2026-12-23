@@ -41,7 +41,7 @@ The versions below are those of release `1.4.0`.
 | Apache Commons Pool2 | `org.apache.commons % commons-pool2 % 2.13.1` |
 | FastUUID | `com.eatthepath % fast-uuid % 0.2.0` |
 
-Since `1.5.0`, the next release, the plugin does not bring Netty: the simulation keeps the version of Gatling. `1.4.0` brings Netty `4.2.18`, and with Gatling `3.13.5` every HTTPS request of the simulation then ends with `NoSuchMethodError: SSL.getGroupName`; use `1.3.0` or exclude `io.netty` from the plugin.
+Since `1.5.0`, the next release, the plugin does not bring Netty: the simulation keeps the version of Gatling. Releases `1.3.1` to `1.4.0` bring Netty `4.2.18`, and with Gatling `3.13.5` every HTTPS request of the simulation then ends with `NoSuchMethodError: SSL.getGroupName`; use `1.3.0` or exclude `io.netty` from the plugin.
 
 The RabbitMQ client has a Netty transport of its own, which is off by default and needs Netty `4.2`. A `ConnectionFactory` that turns it on with `netty()` does not work with the Netty `4.1` of Gatling `3.13`.
 
