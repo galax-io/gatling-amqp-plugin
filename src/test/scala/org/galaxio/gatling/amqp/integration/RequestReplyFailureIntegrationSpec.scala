@@ -1,7 +1,7 @@
 package org.galaxio.gatling.amqp.integration
 
 import com.dimafeng.testcontainers.{ForAllTestContainer, RabbitMQContainer}
-import com.rabbitmq.client.{Channel, ConnectionFactory}
+import com.rabbitmq.client.{AMQP, Channel, ConnectionFactory}
 import io.gatling.amqp.testkit.CapturingStatsEngine
 import io.gatling.commons.stats.{KO, OK}
 import io.gatling.commons.util.DefaultClock
@@ -21,7 +21,7 @@ import org.scalatest.time.{Millis, Seconds, Span}
 import org.scalatest.wordspec.AnyWordSpec
 import org.testcontainers.utility.DockerImageName
 
-import java.util.concurrent.{CompletableFuture, TimeUnit}
+import java.util.concurrent.{CompletableFuture, Executors, TimeUnit}
 
 class RequestReplyFailureIntegrationSpec
     extends AnyWordSpec with Matchers with Eventually with ForAllTestContainer with BeforeAndAfterAll {
@@ -109,6 +109,29 @@ class RequestReplyFailureIntegrationSpec
     finally connection.close()
   }
 
+  /** Sends the reply again and again while `test` runs: the plugin drops a reply that comes before it has registered the
+    * request, so a single one could be lost.
+    */
+  private def replyingTo(queue: String)(test: => Any): Unit = {
+    val replier    = Executors.newSingleThreadScheduledExecutor()
+    val connection = newConnectionFactory.newConnection()
+    try {
+      val channel    = connection.createChannel()
+      val properties = new AMQP.BasicProperties.Builder().messageId("id-1").build()
+      replier.scheduleAtFixedRate(
+        () => channel.basicPublish("", queue, properties, "pong".getBytes),
+        0,
+        100,
+        TimeUnit.MILLISECONDS,
+      )
+      test
+    } finally {
+      replier.shutdown()
+      replier.awaitTermination(5, TimeUnit.SECONDS)
+      connection.close()
+    }
+  }
+
   private def declareQueue(name: String): Unit = withChannel(_.queueDeclare(name, false, false, false, null))
 
   "RequestReply" should {
@@ -139,11 +162,14 @@ class RequestReplyFailureIntegrationSpec
 
     "succeed once the reply queue exists after a failed attempt" taggedAs DockerTest in
       withFixture(new Fixture) { fixture =>
-        fixture.request("rpc_late", "rpc_late", new CapturingStatsEngine).isFailed shouldBe true
         declareQueue("rpc_late")
+        fixture.request("rpc_late", "rpc_late_replies", new CapturingStatsEngine).isFailed shouldBe true
+        declareQueue("rpc_late_replies")
         val stats = new CapturingStatsEngine
 
-        fixture.request("rpc_late", "rpc_late", stats).isFailed shouldBe false
+        replyingTo("rpc_late_replies") {
+          fixture.request("rpc_late", "rpc_late_replies", stats).isFailed shouldBe false
+        }
 
         stats.status.get() shouldBe OK
       }
