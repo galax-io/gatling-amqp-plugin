@@ -140,6 +140,18 @@ class ConsumeTimeoutIntegrationSpec extends AnyWordSpec with Matchers with ForAl
       } finally pool.close()
     }
 
+    "record the broker's reason when the queue does not exist" taggedAs DockerTest in {
+      val pool = new AmqpConnectionPool(connectionFactory, 1, 4)
+      try {
+        val stats = new CapturingStatsEngine
+        runConsume(pool, "no.such.queue", 500L, stats)
+
+        stats.latch.await(5, TimeUnit.SECONDS) shouldBe true
+        stats.status.get() shouldBe KO
+        stats.message.get().flatMap(Option(_)).getOrElse("") should include("NOT_FOUND - no queue 'no.such.queue'")
+      } finally pool.close()
+    }
+
     "advance without logging a response when silent" taggedAs DockerTest in {
       val pool = new AmqpConnectionPool(connectionFactory, 1, 4)
       try {

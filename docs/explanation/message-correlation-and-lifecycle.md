@@ -32,6 +32,6 @@ Rather than blocking a Gatling thread with `QueueingConsumer` or spinning up and
 
 ## Why every broker failure surfaces as a Gatling `KO`
 
-Silent swallows in a load generator produce misleadingly clean reports. Across all three actions (`Publish`, `RequestReply`, and `Consume`), any broker exception, destination-resolution error, publisher-confirm timeout (`5000` ms), reply timeout, consume timeout, or check failure logs a `KO` response to `StatsEngine` (unless the action was explicitly marked `.silent`) and advances the workflow with `session.markAsFailed`. This ensures Gatling assertions and scenario error branches (`exitHereIfFailed`) always reflect real broker behavior.
+Silent swallows in a load generator produce misleadingly clean reports. Across all three actions (`Publish`, `RequestReply`, and `Consume`), any broker exception (including a missing reply queue), destination-resolution error, publisher-confirm timeout (`5000` ms), reply timeout, consume timeout, or check failure logs a `KO` response to `StatsEngine` (unless the action was explicitly marked `.silent`) and advances the workflow with `session.markAsFailed`. This ensures Gatling assertions and scenario error branches (`exitHereIfFailed`) always reflect real broker behavior.
 
 For step-by-step usage of these mechanisms, see [How to test request-reply flows](../how-to/test-request-reply-flows.md) and [How to consume queued messages and validate payloads](../how-to/consume-and-validate-queues.md).

@@ -40,28 +40,34 @@ class TrackerPool(
 
         val entries = mutable.ArrayBuffer.empty[(Channel, String)]
 
-        for (_ <- 1 to listenerThreadCount) {
-          val consumerChannel = pool.createConsumerChannel
-          val consumerTag     = consumerChannel.basicConsume(
-            sourceQueue,
-            true,
-            (_: String, message: Delivery) => {
-              val receivedTimestamp = clock.nowMillis
-              val amqpMessage       = AmqpProtocolMessage(message.getProperties, message.getBody)
-              val replyId           = messageMatcher.responseMatchId(amqpMessage)
-              logMessage(
-                s"Message received AmqpMessageID=${message.getProperties.getMessageId} matchId=$replyId",
-                amqpMessage,
-              )
-              actor ! MessageConsumed(
-                replyId,
-                receivedTimestamp,
-                responseTransformer.map(_(amqpMessage)).getOrElse(amqpMessage),
-              )
-            },
-            (_: String) => (),
-          )
-          entries += ((consumerChannel, consumerTag))
+        try {
+          for (_ <- 1 to listenerThreadCount) {
+            val consumerChannel = pool.createConsumerChannel
+            val consumerTag     = consumerChannel.basicConsume(
+              sourceQueue,
+              true,
+              (_: String, message: Delivery) => {
+                val receivedTimestamp = clock.nowMillis
+                val amqpMessage       = AmqpProtocolMessage(message.getProperties, message.getBody)
+                val replyId           = messageMatcher.responseMatchId(amqpMessage)
+                logMessage(
+                  s"Message received AmqpMessageID=${message.getProperties.getMessageId} matchId=$replyId",
+                  amqpMessage,
+                )
+                actor ! MessageConsumed(
+                  replyId,
+                  receivedTimestamp,
+                  responseTransformer.map(_(amqpMessage)).getOrElse(amqpMessage),
+                )
+              },
+              (_: String) => (),
+            )
+            entries += ((consumerChannel, consumerTag))
+          }
+        } catch {
+          case e: Throwable =>
+            closeConsumers(entries)
+            throw e
         }
 
         consumerEntries.put(sourceQueue, entries)
@@ -82,31 +88,23 @@ class TrackerPool(
   def removeTracker(sourceQueue: String): Unit = {
     trackers.remove(sourceQueue)
     pendingCounts.remove(sourceQueue)
-    Option(consumerEntries.remove(sourceQueue)).foreach { entries =>
-      entries.foreach { case (channel, tag) =>
-        Try(channel.basicCancel(tag)).recover { case e =>
-          logger.debug(s"Failed to cancel consumer $tag: ${e.getMessage}")
-        }
-        Try(channel.close()).recover { case e =>
-          logger.debug(s"Failed to close channel for consumer $tag: ${e.getMessage}")
-        }
-      }
-    }
+    Option(consumerEntries.remove(sourceQueue)).foreach(closeConsumers)
   }
 
   def close(): Unit = {
     import scala.jdk.CollectionConverters._
-    consumerEntries.values().asScala.foreach { entries =>
-      entries.foreach { case (channel, tag) =>
-        Try(channel.basicCancel(tag)).recover { case e =>
-          logger.debug(s"Failed to cancel consumer $tag: ${e.getMessage}")
-        }
-        Try(channel.close()).recover { case e =>
-          logger.debug(s"Failed to close channel for consumer $tag: ${e.getMessage}")
-        }
-      }
-    }
+    consumerEntries.values().asScala.foreach(closeConsumers)
     consumerEntries.clear()
     trackers.clear()
   }
+
+  private def closeConsumers(entries: Iterable[(Channel, String)]): Unit =
+    entries.foreach { case (channel, tag) =>
+      Try(channel.basicCancel(tag)).recover { case e =>
+        logger.debug(s"Failed to cancel consumer $tag: ${e.getMessage}")
+      }
+      Try(channel.close()).recover { case e =>
+        logger.debug(s"Failed to close channel for consumer $tag: ${e.getMessage}")
+      }
+    }
 }
