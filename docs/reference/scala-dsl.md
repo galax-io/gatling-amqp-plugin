@@ -203,7 +203,7 @@ Defined in `org.galaxio.gatling.amqp.request`.
 
 - **Errors / Exceptions:**
   - Failed destination resolution throws `IllegalStateException("Failed to resolve AMQP destination: ...")` inside `AmqpPublisher.publish`.
-  - Any `Throwable` during `Publish.publishAndLogMessage` logs a `KO` with response code `"500"` (unless `.silent`) and passes `session.markAsFailed` to `next`.
+  - Any `Throwable` during `Publish.publishAndLogMessage` logs a `KO` with response code `"500"` and the broker's reason (unless `.silent`) and passes `session.markAsFailed` to `next`.
 
 ### Request-Reply Flow
 
@@ -224,8 +224,8 @@ Defined in `org.galaxio.gatling.amqp.request`.
 
 - **Errors / Exceptions:**
   - Reply destination resolution failure, a reply queue that cannot be subscribed to (for example, it does not exist) or publish `Throwable` logs `KO` with response code `"500"` and the broker's reason (unless `.silent`) and marks the session failed. If the subscription fails, the request is not published.
-  - Exceeding `replyTimeout` logs `KO` with no response code and message `"Reply timeout after <elapsed>ms (limit: <replyTimeout>ms)"` and marks the session failed.
-  - Check failure logs `KO` with `message.responseCode` and the check failure message, and marks the session failed.
+  - Exceeding `replyTimeout` logs `KO` with no response code and message `"Reply timeout after <elapsed>ms (limit: <replyTimeout>ms)"` (unless `.silent`) and marks the session failed.
+  - Check failure logs `KO` with `message.responseCode` and the check failure message (unless `.silent`), and marks the session failed.
 
 ### Consume Flow
 
@@ -239,5 +239,5 @@ Defined in `org.galaxio.gatling.amqp.request`.
 
 - **Behavior & Errors:**
   - `Consume` polls via `channel.basicGet(queueName, true)` (auto-ack).
-  - If no message arrives before `timeout`, logs `KO` with no response code and message `"No message in queue within <timeout>ms"` and marks the session failed.
-  - Any `Throwable` during `basicGet` logs `KO` with response code `"500"` and the broker's reason and marks the session failed.
+  - If no message arrives before `timeout`, logs `KO` with no response code and message `"No message in queue within <timeout>ms"` (unless `.silent`) and marks the session failed.
+  - Any `Throwable` during `basicGet` logs `KO` with response code `"500"` and the broker's reason (unless `.silent`) and marks the session failed.

@@ -93,6 +93,8 @@ cf.useSslProtocol(SSLContext.getDefault());
 var amqpConf = amqp().connectionFactory(cf);
 ```
 
+In Java, `SSLContext.getDefault()` throws `NoSuchAlgorithmException`, so declare `throws NoSuchAlgorithmException` or catch it.
+
 `SSLContext.getDefault` validates the broker certificate against the JVM trust store, and the client checks that the certificate matches the host name. For a private CA, add it to a trust store and set `-Djavax.net.ssl.trustStore`.
 
 ## Separate publish and reply brokers
