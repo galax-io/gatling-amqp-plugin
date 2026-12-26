@@ -44,4 +44,4 @@ val consumeStep = amqp("consume-audit")
     )
 ```
 
-For the full list of supported checks (`bodyString`, `bodyBytes`, `substring`, `jsonPath`, `jmesPath`, `xpath`, `responseCode`, `simpleCheck`, `checkIf`), see the [checks reference](../reference/checks-and-properties.md#checks).
+For the full list of supported checks (`bodyString`, `bodyBytes`, `substring`, `jsonPath`, `jmesPath`, `xpath`, `simpleCheck`, `checkIf`), see the [checks reference](../reference/checks-and-properties.md#checks). `responseCode` is not populated on `consume` (it does not apply `responseTransform`), so `responseCode` checks always fail there.

@@ -4,7 +4,7 @@ Reference for `AmqpMessageProperties`, `AmqpProtocolMessage`, reply matchers, an
 
 ## AMQP Message Properties
 
-Defined in `org.galaxio.gatling.amqp.request.AmqpMessageProperties` and exposed on both `PublishDslBuilder` and `RequestReplyDslBuilder`. Every property accepts a Gatling Expression Language (EL) expression (or `Expression[T]` in Scala).
+Defined in `org.galaxio.gatling.amqp.request.AmqpMessageProperties` and exposed on both `PublishDslBuilder` and `RequestReplyDslBuilder`. Every property accepts a Gatling Expression Language (EL) expression (or `Expression[T]` in Scala), except Java `priority(Integer)`.
 
 | DSL Method | AMQP `BasicProperties` Field | Scala Parameter Type | Java Parameter Type | Notes |
 |---|---|---|---|---|
