@@ -135,30 +135,6 @@ See the [Scala DSL Reference](docs/reference/scala-dsl.md) and [Java & Kotlin AP
 - [Custom Matching](src/test/kotlin/org/galaxio/gatling/amqp/javaapi/examples/RequestReplyWithOwnMatchingExample.kt)
 - [Two Brokers](src/test/kotlin/org/galaxio/gatling/amqp/javaapi/examples/RequestReplyTwoBrokerExample.kt)
 
-## Contributing
-
-The build runs on sbt `2.1.4` (pinned in `project/build.properties`), which requires JDK 17 or newer. Published artifacts target Scala `2.13.18`.
-
-```bash
-# Check formatting
-sbt scalafmtCheckAll scalafmtSbtCheck
-
-# Format code
-sbt scalafmtAll scalafmtSbt
-
-# Compile
-sbt clean compile
-
-# Run unit tests (specs tagged DockerTest require Docker)
-sbt test
-
-# Start local RabbitMQ brokers from docker-compose.yaml (default user/pass guest/guest)
-docker-compose up -d
-
-# Run integration simulation (requires RabbitMQ on localhost:5672 with user/pass rabbitmq/rabbitmq)
-sbt "Gatling / testOnly org.galaxio.gatling.amqp.examples.AmqpGatlingTest"
-```
-
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE) for details.
