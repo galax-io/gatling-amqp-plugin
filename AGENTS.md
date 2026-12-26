@@ -10,20 +10,6 @@ Principal Engineer: Scala, Java and Kotlin, Gatling plugin design, AMQP/RabbitMQ
 
 Scala 2.13.18 on sbt 2.0.12, Java 17+ (CI: Temurin 17 and 21), Gatling 3.13.5 (`Provided`). RabbitMQ Java client, commons-pool2, fast-uuid; a Java API facade usable from Kotlin; ScalaTest, Testcontainers RabbitMQ, scoverage, MiMa.
 
-## Commands
-
-```bash
-# hooks         scripts/install-hooks.sh once per clone (brew install lefthook sbt ktlint shfmt); the hook runs lefthook.yml, CI checks the same
-# install       sbt update Test/compile scalafmtCheckAll scalafmtSbtCheck mimaReportBinaryIssues coverage update coverageOff
-# test          sbt test
-# release-check sbt clean compile test
-# release-check sbt mimaReportBinaryIssues
-# release-check sbt coverage test coverageReport coverageOff
-# release-check sbt "Gatling / testOnly org.galaxio.gatling.amqp.examples.AmqpGatlingTest"
-```
-
-A change is done when the tests above pass and the jobs of `lefthook.yml`, the formatters and linters, find nothing; run them by hand where the hook does not run. The `# release-check` lines are what the release checks besides: run one when the change touches what it checks.
-
 ## Structure
 
 `src/main/scala/org/galaxio/gatling/amqp/` -> the Scala DSL and runtime: `protocol/` protocol and components, `request/` message model and request builders, `action/` publish, request-reply and consume, `checks/` check materialization, `client/` connection pool, channel factory, publisher and message tracker; `src/main/java/org/galaxio/gatling/amqp/javaapi/` -> the Java/Kotlin facade; `src/test/scala/` -> specs and Scala examples; `src/test/{java,kotlin}/` -> facade examples; `docs/` -> user documentation; `docker-compose.yaml` -> two local RabbitMQ brokers.
@@ -36,15 +22,15 @@ AMQP interactions are stateful: review connection lifecycle, channel reuse, ackn
 
 ## Test Model
 
-The test strategy is the constitution's Principle V; this is how each layer runs.
+The test strategy is the constitution's Principle V; this is what each layer covers.
 
-| Layer | What it covers | Run |
-|---|---|---|
-| unit | protocol, request and client behaviour without a broker | `sbt "testOnly * -- -l org.galaxio.gatling.amqp.tags.DockerTest"` |
-| integration | real RabbitMQ through Testcontainers, specs in `integration/` tagged `DockerTest`; needs Docker | `sbt test` (unit and integration) |
-| Gatling example | `AmqpGatlingTest` against RabbitMQ on `localhost:5672` with user and password `rabbitmq` (CI's service; the brokers of `docker-compose.yaml` use `guest`) | `sbt "Gatling / testOnly org.galaxio.gatling.amqp.examples.AmqpGatlingTest"` |
-| binary compatibility | MiMa against `mimaPreviousArtifacts` in `build.sbt` | `sbt mimaReportBinaryIssues` |
-| shell | hermetic bash suites of the scripts and git hooks | `bash <suite>` for each `scripts/*_test.sh` and `.githooks/*_test.sh` |
+| Layer | What it covers |
+|---|---|
+| unit | protocol, request and client behaviour without a broker |
+| integration | real RabbitMQ through Testcontainers, specs in `integration/` tagged `DockerTest`; needs Docker |
+| Gatling example | `AmqpGatlingTest` against RabbitMQ on `localhost:5672` with user and password `rabbitmq` (CI's service; the brokers of `docker-compose.yaml` use `guest`) |
+| binary compatibility | MiMa against `mimaPreviousArtifacts` in `build.sbt` |
+| shell | hermetic bash suites of the scripts and git hooks |
 
 On sbt 2 `sbt test` is incremental (`testQuick`): it runs what its cache does not already hold as passed, so a success can mean that no test ran. CI restores no sbt task cache.
 
