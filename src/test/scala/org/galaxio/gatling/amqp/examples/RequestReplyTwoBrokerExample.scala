@@ -2,14 +2,13 @@ package org.galaxio.gatling.amqp.examples
 
 import io.gatling.core.Predef._
 import io.gatling.core.structure.ScenarioBuilder
-import jodd.util.ThreadUtil
 import org.galaxio.gatling.amqp.Predef._
-import Utils.idFeeder
-import org.galaxio.gatling.amqp.protocol.AmqpProtocolBuilder
 import org.galaxio.gatling.amqp.examples.utils.SimpleRabbitMQClient
+import org.galaxio.gatling.amqp.protocol.AmqpProtocolBuilder
 
-import scala.Console.println
 import scala.concurrent.duration._
+
+import Utils.idFeeder
 
 /** Execute this test.
   *   - start docker-compose for the `docker-compose.yaml` - docker-compose -f docker-compose.yml up

@@ -1,15 +1,15 @@
 package org.galaxio.gatling.amqp.integration
 
 import com.dimafeng.testcontainers.{ForAllTestContainer, RabbitMQContainer}
-import com.rabbitmq.client.{BuiltinExchangeType, ConnectionFactory, Delivery}
+import com.rabbitmq.client.{ConnectionFactory, Delivery}
 import org.galaxio.gatling.amqp.client.AmqpConnectionPool
-import org.galaxio.gatling.amqp.protocol._
 import org.galaxio.gatling.amqp.tags.DockerTest
 import org.scalatest.BeforeAndAfterAll
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import org.testcontainers.utility.DockerImageName
 
+import java.util.concurrent.atomic.AtomicReference
 import java.util.concurrent.{CountDownLatch, TimeUnit}
 
 class RabbitMQIntegrationSpec extends AnyWordSpec with Matchers with ForAllTestContainer with BeforeAndAfterAll {
@@ -95,13 +95,13 @@ class RabbitMQIntegrationSpec extends AnyWordSpec with Matchers with ForAllTestC
         channel.queueDeclare("test_async", false, false, true, null)
 
         val latch           = new CountDownLatch(1)
-        var receivedMessage = ""
+        val receivedMessage = new AtomicReference("")
 
         channel.basicConsume(
           "test_async",
           true,
           (_: String, delivery: Delivery) => {
-            receivedMessage = new String(delivery.getBody)
+            receivedMessage.set(new String(delivery.getBody))
             latch.countDown()
           },
           (_: String) => (),
@@ -109,7 +109,7 @@ class RabbitMQIntegrationSpec extends AnyWordSpec with Matchers with ForAllTestC
 
         channel.basicPublish("", "test_async", null, "async hello".getBytes)
         latch.await(10, TimeUnit.SECONDS) shouldBe true
-        receivedMessage shouldBe "async hello"
+        receivedMessage.get() shouldBe "async hello"
       } finally {
         channel.close()
         conn.close()
@@ -248,20 +248,20 @@ class RabbitMQIntegrationSpec extends AnyWordSpec with Matchers with ForAllTestC
         // Consume the message via the reply pool
         val consCh   = replyPool.channel
         val latch    = new CountDownLatch(1)
-        var received = ""
+        val received = new AtomicReference("")
 
         consCh.basicConsume(
           "test_two_pool",
           true,
           (_: String, delivery: Delivery) => {
-            received = new String(delivery.getBody)
+            received.set(new String(delivery.getBody))
             latch.countDown()
           },
           (_: String) => (),
         )
 
         latch.await(10, TimeUnit.SECONDS) shouldBe true
-        received shouldBe "request payload"
+        received.get() shouldBe "request payload"
         replyPool.returnChannel(consCh)
       } finally {
         requestPool.close()

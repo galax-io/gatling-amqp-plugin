@@ -34,6 +34,10 @@ The test strategy is the constitution's Principle V; this is what each layer cov
 
 On sbt 2 `sbt test` is incremental (`testQuick`): it runs what its cache does not already hold as passed, so a success can mean that no test ran. CI restores no sbt task cache.
 
+## Code Style
+
+Write functional, pragmatic Scala: logic in pure functions with effects at the edges, pattern matching over `isDefined` and `.get`, types that carry meaning, errors as values, collection operations over mutable state. Scalafix (`.scalafix.conf`) enforces the bans and runs in CI; `sbt scalafixAll scalafmtAll` applies its fixes. A suppression is `// scalafix:ok <Rule>` on the line, only where a Java or Gatling signature leaves no other way.
+
 ## Boundaries
 
 **Always:** preserve backward compat for published public APIs and any downstream consumers. `build.sbt` + `project/` = dependency truth, `.github/workflows/` = CI/release truth. Prefer small, clear, backward-compatible changes unless the task requires otherwise. Prefer integration tests against a real RabbitMQ for runtime validation.

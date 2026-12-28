@@ -71,10 +71,10 @@ class Consume(
           message,
         )
 
-    val attempt: Either[Throwable, GetResponse] =
+    val attempt: Either[Throwable, Option[GetResponse]] =
       try {
         val channel = pool.channel
-        try Right(channel.basicGet(queueName, true))
+        try Right(Option(channel.basicGet(queueName, true)))
         finally {
           if (channel.isOpen) pool.returnChannel(channel)
           else pool.invalidate(channel)
@@ -90,7 +90,7 @@ class Consume(
         logResult(session, KO, Some("500"), Some(reason))
         next ! session.markAsFailed
 
-      case Right(response) if response != null =>
+      case Right(Some(response)) =>
         val message             = AmqpProtocolMessage(response.getProps, response.getBody)
         val (newSession, error) = Check.check(message, session, attributes.checks)
         error match {
@@ -102,7 +102,7 @@ class Consume(
             next ! newSession
         }
 
-      case Right(_) =>
+      case Right(None) =>
         val remaining = deadline - clock.nowMillis
         if (remaining <= 0) {
           logResult(session, KO, None, Some(s"No message in queue within ${attributes.timeout}ms"))

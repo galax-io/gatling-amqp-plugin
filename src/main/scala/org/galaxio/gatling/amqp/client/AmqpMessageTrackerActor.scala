@@ -1,5 +1,6 @@
 package org.galaxio.gatling.amqp.client
 
+import com.typesafe.scalalogging.StrictLogging
 import io.gatling.commons.stats.{KO, OK, Status}
 import io.gatling.commons.util.Clock
 import io.gatling.commons.validation.Failure
@@ -11,8 +12,6 @@ import io.gatling.core.stats.StatsEngine
 import org.galaxio.gatling.amqp.AmqpCheck
 import org.galaxio.gatling.amqp.client.AmqpMessageTrackerActor._
 import org.galaxio.gatling.amqp.request.AmqpProtocolMessage
-
-import com.typesafe.scalalogging.StrictLogging
 
 import scala.collection.mutable
 import scala.concurrent.duration._
@@ -49,19 +48,17 @@ object AmqpMessageTrackerActor {
 class AmqpMessageTrackerActor(name: String, statsEngine: StatsEngine, clock: Clock)
     extends Actor[AmqpMessageTrackerActor.AmqpMessage](name) with StrictLogging {
 
-  private val sentMessages                 = mutable.HashMap.empty[String, MessagePublished]
+  private val sentMessages       = mutable.HashMap.empty[String, MessagePublished]
   // Requests being published, each with its reply if that has already come.
-  private val registeredRequests           = mutable.HashMap.empty[String, Option[MessageConsumed]]
-  private val timedOutMessages             = mutable.ArrayBuffer.empty[MessagePublished]
-  private var periodicTimeoutScanTriggered = false
+  private val registeredRequests = mutable.HashMap.empty[String, Option[MessageConsumed]]
+  private val timedOutMessages   = mutable.ArrayBuffer.empty[MessagePublished]
 
-  private def triggerPeriodicTimeoutScan(): Unit =
-    if (!periodicTimeoutScanTriggered) {
-      periodicTimeoutScanTriggered = true
-      scheduler.scheduleAtFixedRate(1000.millis) {
-        self ! TimeoutScan
-      }
+  private lazy val periodicTimeoutScan: Unit = {
+    scheduler.scheduleAtFixedRate(1000.millis) {
+      self ! TimeoutScan
     }
+    ()
+  }
 
   override def init(): Behavior[AmqpMessageTrackerActor.AmqpMessage] = {
     case RequestRegistered(matchId) =>
@@ -79,7 +76,7 @@ class AmqpMessageTrackerActor(name: String, statsEngine: StatsEngine, clock: Clo
         case None        =>
           sentMessages += messageSent.matchId -> messageSent
           if (messageSent.replyTimeout > 0) {
-            triggerPeriodicTimeoutScan()
+            periodicTimeoutScan
           }
       }
       stay

@@ -1,11 +1,10 @@
 package org.galaxio.gatling.amqp.request
 
-import java.util.Date
-
 import com.rabbitmq.client.AMQP
 import io.gatling.commons.validation._
 import io.gatling.core.session.{Expression, Session}
 
+import java.util.Date
 import scala.jdk.CollectionConverters._
 
 case class AmqpMessageProperties(

@@ -1,12 +1,12 @@
 package org.galaxio.gatling.amqp.action
 
-import org.galaxio.gatling.amqp.protocol.{AmqpComponents, AmqpProtocol}
-import org.galaxio.gatling.amqp.request.{AmqpAttributes, AmqpExchange}
 import io.gatling.core.action.Action
 import io.gatling.core.action.builder.ActionBuilder
 import io.gatling.core.config.GatlingConfiguration
 import io.gatling.core.protocol.ProtocolComponentsRegistry
 import io.gatling.core.structure.ScenarioContext
+import org.galaxio.gatling.amqp.protocol.{AmqpComponents, AmqpProtocol}
+import org.galaxio.gatling.amqp.request.{AmqpAttributes, AmqpExchange}
 
 case class RequestReplyBuilder(
     attributes: AmqpAttributes,

@@ -3,11 +3,12 @@ package org.galaxio.gatling.amqp.examples
 import io.gatling.core.Predef._
 import io.gatling.core.structure.ScenarioBuilder
 import org.galaxio.gatling.amqp.Predef._
-import Utils.idFeeder
 import org.galaxio.gatling.amqp.protocol.AmqpProtocolBuilder
 import org.galaxio.gatling.amqp.request.AmqpProtocolMessage
 
 import scala.concurrent.duration._
+
+import Utils.idFeeder
 
 class RequestReplyWithOwnMatchingExample extends Simulation {
 

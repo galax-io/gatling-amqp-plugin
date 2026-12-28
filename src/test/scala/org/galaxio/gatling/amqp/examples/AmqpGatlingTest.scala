@@ -4,7 +4,6 @@ import com.rabbitmq.client.BuiltinExchangeType
 import io.gatling.core.Predef._
 import io.gatling.javaapi.core.CoreDsl.{bodyBytes, bodyString, jmesPath, jsonPath, substring, xpath}
 import org.galaxio.gatling.amqp.javaapi.AmqpDsl._
-import org.galaxio.gatling.amqp.javaapi.protocol._
 import org.galaxio.gatling.amqp.javaapi.protocol.{AmqpExchange, AmqpQueue}
 
 class AmqpGatlingTest extends Simulation {

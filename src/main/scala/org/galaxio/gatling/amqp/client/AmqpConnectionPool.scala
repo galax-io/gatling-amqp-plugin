@@ -1,10 +1,10 @@
 package org.galaxio.gatling.amqp.client
 
-import java.util.concurrent.Executors
-
 import com.rabbitmq.client.{Channel, Connection, ConnectionFactory}
 import org.apache.commons.pool2.ObjectPool
 import org.apache.commons.pool2.impl.{GenericObjectPool, GenericObjectPoolConfig}
+
+import java.util.concurrent.Executors
 
 class AmqpConnectionPool(
     factory: ConnectionFactory,
@@ -27,14 +27,11 @@ class AmqpConnectionPool(
 
   def createConsumerChannel: Channel = connection.createChannel()
 
-  def close(): Unit = {
-    if (connection != null) {
+  def close(): Unit =
+    Option(connection).foreach { existing =>
       channelPool.close()
-      if (connection.isOpen) {
-        connection.close()
-      }
+      if (existing.isOpen) existing.close()
     }
-  }
 
   def channel: Channel                 = {
     channelPool.borrowObject()

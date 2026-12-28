@@ -4,10 +4,11 @@ import com.rabbitmq.client.BuiltinExchangeType
 import io.gatling.core.Predef._
 import io.gatling.core.structure.ScenarioBuilder
 import org.galaxio.gatling.amqp.Predef._
-import Utils.idFeeder
 import org.galaxio.gatling.amqp.protocol.AmqpProtocolBuilder
 
 import scala.concurrent.duration._
+
+import Utils.idFeeder
 
 class RequestReplyExample extends Simulation {
   private val topic    = exchange("test_queue_in", BuiltinExchangeType.TOPIC)
