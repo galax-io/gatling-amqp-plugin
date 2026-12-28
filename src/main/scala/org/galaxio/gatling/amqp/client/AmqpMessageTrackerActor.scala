@@ -53,12 +53,15 @@ class AmqpMessageTrackerActor(name: String, statsEngine: StatsEngine, clock: Clo
   private val registeredRequests = mutable.HashMap.empty[String, Option[MessageConsumed]]
   private val timedOutMessages   = mutable.ArrayBuffer.empty[MessagePublished]
 
-  private lazy val periodicTimeoutScan: Unit = {
-    scheduler.scheduleAtFixedRate(1000.millis) {
-      self ! TimeoutScan
+  private var periodicTimeoutScanTriggered = false // scalafix:ok DisableSyntax.var
+
+  private def triggerPeriodicTimeoutScan(): Unit =
+    if (!periodicTimeoutScanTriggered) {
+      periodicTimeoutScanTriggered = true
+      scheduler.scheduleAtFixedRate(1000.millis) {
+        self ! TimeoutScan
+      }
     }
-    ()
-  }
 
   override def init(): Behavior[AmqpMessageTrackerActor.AmqpMessage] = {
     case RequestRegistered(matchId) =>
@@ -76,7 +79,7 @@ class AmqpMessageTrackerActor(name: String, statsEngine: StatsEngine, clock: Clo
         case None        =>
           sentMessages += messageSent.matchId -> messageSent
           if (messageSent.replyTimeout > 0) {
-            periodicTimeoutScan
+            triggerPeriodicTimeoutScan()
           }
       }
       stay

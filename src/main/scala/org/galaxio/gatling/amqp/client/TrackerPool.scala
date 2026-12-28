@@ -109,8 +109,8 @@ class TrackerPool(
     trackers.compute(
       sourceQueue,
       (_, current) => {
-        val count = pendingCounts.get(sourceQueue)
-        if (Option(count).exists(_.decrementAndGet() == 0)) {
+        val remaining = Option(pendingCounts.get(sourceQueue)).map(_.decrementAndGet())
+        if (remaining.contains(0)) {
           unsubscribe(sourceQueue)
           null
         } else current

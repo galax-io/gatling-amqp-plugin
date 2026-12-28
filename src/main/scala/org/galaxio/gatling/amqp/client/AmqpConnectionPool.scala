@@ -27,11 +27,10 @@ class AmqpConnectionPool(
 
   def createConsumerChannel: Channel = connection.createChannel()
 
-  def close(): Unit =
-    Option(connection).foreach { existing =>
-      channelPool.close()
-      if (existing.isOpen) existing.close()
-    }
+  def close(): Unit = {
+    channelPool.close()
+    if (connection.isOpen) connection.close()
+  }
 
   def channel: Channel                 = {
     channelPool.borrowObject()

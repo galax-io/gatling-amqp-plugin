@@ -20,8 +20,7 @@ import org.scalatest.wordspec.AnyWordSpec
 import org.testcontainers.utility.DockerImageName
 
 import java.util.UUID
-import java.util.concurrent.atomic.AtomicReference
-import java.util.concurrent.{ConcurrentLinkedQueue, CountDownLatch, CyclicBarrier, TimeUnit}
+import java.util.concurrent.{CompletableFuture, ConcurrentLinkedQueue, CountDownLatch, CyclicBarrier, TimeUnit}
 
 class AmqpPluginIntegrationSpec
     extends AnyWordSpec with Matchers with ForAllTestContainer with BeforeAndAfterAll with Eventually {
@@ -368,21 +367,18 @@ class AmqpPluginIntegrationSpec
         pool.returnChannel(pubChannel)
 
         val consumerChannel = pool.createConsumerChannel
-        val latch           = new CountDownLatch(1)
-        val received        = new AtomicReference("")
+        val received        = new CompletableFuture[String]()
 
         consumerChannel.basicConsume(
           queue,
           true,
           (_: String, delivery: Delivery) => {
-            received.set(new String(delivery.getBody))
-            latch.countDown()
+            received.complete(new String(delivery.getBody))
           },
           (_: String) => (),
         )
 
-        latch.await(10, TimeUnit.SECONDS) shouldBe true
-        received.get() shouldBe "pool-message"
+        received.get(10, TimeUnit.SECONDS) shouldBe "pool-message"
         consumerChannel.close()
       } finally {
         pool.close()

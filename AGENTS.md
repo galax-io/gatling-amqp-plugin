@@ -36,7 +36,7 @@ On sbt 2 `sbt test` is incremental (`testQuick`): it runs what its cache does no
 
 ## Code Style
 
-Write functional, pragmatic Scala: logic in pure functions with effects at the edges, pattern matching over `isDefined` and `.get`, types that carry meaning, errors as values, collection operations over mutable state. Scalafix (`.scalafix.conf`) enforces the bans and runs in CI; `sbt scalafixAll scalafmtAll` applies its fixes. A suppression is `// scalafix:ok <Rule>` on the line, only where a Java or Gatling signature leaves no other way.
+Write functional, pragmatic Scala: logic in pure functions with effects at the edges, pattern matching over `isDefined` and `.get`, types that carry meaning, errors as values, collection operations over mutable state. Scalafix (`.scalafix.conf`) enforces the bans and runs in CI; `sbt scalafixAll scalafmtAll` applies its fixes. A suppression is `// scalafix:ok <Rule>` on the line, where a Java or Gatling signature leaves no other way, or where a `var` is the plainest form, as state private to an actor.
 
 ## Boundaries
 

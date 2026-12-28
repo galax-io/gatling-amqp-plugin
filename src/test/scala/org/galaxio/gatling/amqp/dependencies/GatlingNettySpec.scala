@@ -110,20 +110,25 @@ class GatlingNettySpec extends AnyFlatSpec with Matchers {
   private def send(from: SSLEngine, to: SSLEngine): Unit = {
     val wire = ByteBuffer.allocate(1 << 16)
     runTasks(from)
-    Iterator
-      .continually(
-        from.getHandshakeStatus == HandshakeStatus.NEED_WRAP && from.wrap(ByteBuffer.allocate(0), wire).bytesProduced > 0,
-      )
-      .takeWhile(identity)
-      .foreach(_ => runTasks(from))
-
+    wrapAll(from, wire)
     wire.flip()
-    Iterator
-      .continually(wire.hasRemaining && to.unwrap(wire, ByteBuffer.allocate(1 << 16)).bytesConsumed > 0)
-      .takeWhile(identity)
-      .foreach(_ => runTasks(to))
+    unwrapAll(to, wire)
   }
 
+  @tailrec
+  private def wrapAll(from: SSLEngine, wire: ByteBuffer): Unit =
+    if (from.getHandshakeStatus == HandshakeStatus.NEED_WRAP && from.wrap(ByteBuffer.allocate(0), wire).bytesProduced > 0) {
+      runTasks(from)
+      wrapAll(from, wire)
+    }
+
+  @tailrec
+  private def unwrapAll(to: SSLEngine, wire: ByteBuffer): Unit =
+    if (wire.hasRemaining && to.unwrap(wire, ByteBuffer.allocate(1 << 16)).bytesConsumed > 0) {
+      runTasks(to)
+      unwrapAll(to, wire)
+    }
+
   private def runTasks(engine: SSLEngine): Unit =
-    Iterator.continually(engine.getDelegatedTask).takeWhile(task => Option(task).isDefined).foreach(_.run())
+    Iterator.continually(Option(engine.getDelegatedTask)).takeWhile(_.isDefined).flatten.foreach(_.run())
 }

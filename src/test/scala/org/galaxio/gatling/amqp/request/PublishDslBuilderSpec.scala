@@ -7,7 +7,6 @@ import io.gatling.core.action.builder.ActionBuilder
 import io.gatling.core.session.{Expression, Session}
 import io.gatling.core.structure.ScenarioContext
 import org.scalatest.OptionValues
-import org.scalatest.Outcome
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 
@@ -36,25 +35,13 @@ class PublishDslBuilderSpec extends AnyFlatSpec with Matchers with OptionValues 
   private val dummyMessage: AmqpMessage =
     TextAmqpMessage((_: Session) => "hello".success, java.nio.charset.StandardCharsets.UTF_8)
 
-  private val capturedAttributes = new AtomicReference(Option.empty[AmqpAttributes])
-
-  private val capturingFactory: AmqpAttributes => ActionBuilder = attrs => {
-    capturedAttributes.set(Some(attrs))
-    noopActionBuilder
-  }
-
   private def defaultAttrs: AmqpAttributes = AmqpAttributes(
     requestName = requestName,
     destination = dummyExchange,
     message = dummyMessage,
   )
 
-  private def defaultBuilder: PublishDslBuilder = PublishDslBuilder(defaultAttrs, capturingFactory)
-
-  override def withFixture(test: NoArgTest): Outcome = {
-    capturedAttributes.set(None)
-    super.withFixture(test)
-  }
+  private def defaultBuilder: PublishDslBuilder = PublishDslBuilder(defaultAttrs, _ => noopActionBuilder)
 
   "PublishDslBuilder" should "set messageId in message properties" in {
     val expr    = (_: Session) => "msg-id-1".success
@@ -137,13 +124,19 @@ class PublishDslBuilderSpec extends AnyFlatSpec with Matchers with OptionValues 
   }
 
   it should "call factory with final attributes when build is invoked" in {
-    val expr    = (_: Session) => "msg-42".success
-    val builder = defaultBuilder.messageId(expr)
+    val expr     = (_: Session) => "msg-42".success
+    val captured = new AtomicReference(Option.empty[AmqpAttributes])
+    val builder  = PublishDslBuilder(
+      defaultAttrs,
+      attrs => {
+        captured.set(Some(attrs))
+        noopActionBuilder
+      },
+    ).messageId(expr)
 
     builder.build()
 
-    capturedAttributes.get() shouldBe defined
-    capturedAttributes.get().value.messageProperties.messageId shouldBe defined
+    captured.get().value.messageProperties.messageId shouldBe defined
   }
 
   it should "set amqpType in message properties" in {

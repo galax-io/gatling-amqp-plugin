@@ -9,8 +9,7 @@ import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import org.testcontainers.utility.DockerImageName
 
-import java.util.concurrent.atomic.AtomicReference
-import java.util.concurrent.{CountDownLatch, TimeUnit}
+import java.util.concurrent.{CompletableFuture, TimeUnit}
 
 class RabbitMQIntegrationSpec extends AnyWordSpec with Matchers with ForAllTestContainer with BeforeAndAfterAll {
 
@@ -94,22 +93,19 @@ class RabbitMQIntegrationSpec extends AnyWordSpec with Matchers with ForAllTestC
       try {
         channel.queueDeclare("test_async", false, false, true, null)
 
-        val latch           = new CountDownLatch(1)
-        val receivedMessage = new AtomicReference("")
+        val receivedMessage = new CompletableFuture[String]()
 
         channel.basicConsume(
           "test_async",
           true,
           (_: String, delivery: Delivery) => {
-            receivedMessage.set(new String(delivery.getBody))
-            latch.countDown()
+            receivedMessage.complete(new String(delivery.getBody))
           },
           (_: String) => (),
         )
 
         channel.basicPublish("", "test_async", null, "async hello".getBytes)
-        latch.await(10, TimeUnit.SECONDS) shouldBe true
-        receivedMessage.get() shouldBe "async hello"
+        receivedMessage.get(10, TimeUnit.SECONDS) shouldBe "async hello"
       } finally {
         channel.close()
         conn.close()
@@ -247,21 +243,18 @@ class RabbitMQIntegrationSpec extends AnyWordSpec with Matchers with ForAllTestC
 
         // Consume the message via the reply pool
         val consCh   = replyPool.channel
-        val latch    = new CountDownLatch(1)
-        val received = new AtomicReference("")
+        val received = new CompletableFuture[String]()
 
         consCh.basicConsume(
           "test_two_pool",
           true,
           (_: String, delivery: Delivery) => {
-            received.set(new String(delivery.getBody))
-            latch.countDown()
+            received.complete(new String(delivery.getBody))
           },
           (_: String) => (),
         )
 
-        latch.await(10, TimeUnit.SECONDS) shouldBe true
-        received.get() shouldBe "request payload"
+        received.get(10, TimeUnit.SECONDS) shouldBe "request payload"
         replyPool.returnChannel(consCh)
       } finally {
         requestPool.close()
