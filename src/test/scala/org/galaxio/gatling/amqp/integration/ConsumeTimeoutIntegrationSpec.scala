@@ -115,10 +115,10 @@ class ConsumeTimeoutIntegrationSpec extends AnyWordSpec with Matchers with ForAl
 
         val stats = new CapturingStatsEngine
         runConsume(pool, "consume_delayed", 3000L, stats)
+        publisher.join()
 
         stats.latch.await(5, TimeUnit.SECONDS) shouldBe true
         stats.status.get() shouldBe OK
-        publisher.join()
       } finally pool.close()
     }
 

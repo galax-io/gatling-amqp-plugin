@@ -153,4 +153,6 @@ val buyer = scenario("Buyer").exec(Shop.login, Shop.search)
 
 ## Enforcement
 
-Scalafix (`.scalafix.conf`) enforces the bans and runs in CI; `sbt scalafixAll scalafmtAll` applies its fixes. A suppression is `// scalafix:ok <Rule>` on the line, where a Java or Gatling signature leaves no other way, or where a `var` is the plainest form, as state private to an actor.
+CI runs Scalafix (`.scalafix.conf`). It bans `var`, `while`, `return`, casts and type tests, finalizers, XML literals, `== null` and `!= null`, `Thread.sleep` and `println(`, and checks imports and the types of public members. `sbt scalafixAll scalafmtAll` applies the fixes. The other rules here, such as no `.get` and no `catch Throwable`, are for review.
+
+A suppression is `// scalafix:ok <Rule>` on the line, where a Java or Gatling signature leaves no other way, or where a `var` or `while` is the plainest form.

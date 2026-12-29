@@ -235,13 +235,11 @@ class RabbitMQIntegrationSpec extends AnyWordSpec with Matchers with ForAllTestC
       val requestPool = new AmqpConnectionPool(connectionFactory, 2, 4)
       val replyPool   = new AmqpConnectionPool(connectionFactory, 2, 4)
       try {
-        // Declare a shared queue via the request pool
         val pubCh = requestPool.channel
         pubCh.queueDeclare("test_two_pool", false, false, true, null)
         pubCh.basicPublish("", "test_two_pool", null, "request payload".getBytes)
         requestPool.returnChannel(pubCh)
 
-        // Consume the message via the reply pool
         val consCh   = replyPool.channel
         val received = new CompletableFuture[String]()
 
