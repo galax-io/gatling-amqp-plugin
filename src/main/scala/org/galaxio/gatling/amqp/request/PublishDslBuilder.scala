@@ -1,10 +1,10 @@
 package org.galaxio.gatling.amqp.request
 
-import java.util.Date
-
-import io.gatling.internal.quicklens._
 import io.gatling.core.action.builder.ActionBuilder
 import io.gatling.core.session.Expression
+import io.gatling.internal.quicklens._
+
+import java.util.Date
 
 case class PublishDslBuilder(attributes: AmqpAttributes, factory: AmqpAttributes => ActionBuilder) {
   def messageId(value: Expression[String]): PublishDslBuilder =

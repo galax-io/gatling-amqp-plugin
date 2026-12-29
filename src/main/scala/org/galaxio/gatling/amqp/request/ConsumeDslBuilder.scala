@@ -1,10 +1,10 @@
 package org.galaxio.gatling.amqp.request
 
 import io.gatling.core.action.builder.ActionBuilder
+import io.gatling.core.config.GatlingConfiguration
 import io.gatling.core.session.Expression
 import org.galaxio.gatling.amqp.AmqpCheck
 import org.galaxio.gatling.amqp.action.ConsumeBuilder
-import io.gatling.core.config.GatlingConfiguration
 
 case class ConsumeDslBuilderQueue(requestName: Expression[String], configuration: GatlingConfiguration) {
   def queue(name: Expression[String]): ConsumeDslBuilder =

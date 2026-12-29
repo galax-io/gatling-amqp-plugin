@@ -96,8 +96,7 @@ class TrackerPool(
       sourceQueue,
       (_, current) => {
         val tracker =
-          if (current != null) current
-          else subscribe(sourceQueue, listenerThreadCount, messageMatcher, responseTransformer)
+          Option(current).getOrElse(subscribe(sourceQueue, listenerThreadCount, messageMatcher, responseTransformer))
         incrementPending(sourceQueue)
         tracker
       },
@@ -110,8 +109,8 @@ class TrackerPool(
     trackers.compute(
       sourceQueue,
       (_, current) => {
-        val count = pendingCounts.get(sourceQueue)
-        if (count != null && count.decrementAndGet() == 0) {
+        val remaining = Option(pendingCounts.get(sourceQueue)).map(_.decrementAndGet())
+        if (remaining.contains(0)) {
           unsubscribe(sourceQueue)
           null
         } else current

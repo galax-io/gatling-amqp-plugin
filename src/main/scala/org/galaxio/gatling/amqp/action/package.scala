@@ -17,10 +17,11 @@ package object action {
     */
   private[action] def failureReason(e: Throwable): String =
     Iterator
-      .iterate(e)(_.getCause)
-      .takeWhile(_ != null)
-      .map(_.getMessage)
-      .find(message => message != null && message.nonEmpty)
+      .iterate(Option(e))(_.flatMap(cause => Option(cause.getCause)))
+      .takeWhile(_.isDefined)
+      .flatten
+      .flatMap(cause => Option(cause.getMessage))
+      .find(_.nonEmpty)
       .getOrElse(e.getClass.getName)
 
 }

@@ -1,10 +1,10 @@
 package org.galaxio.gatling.amqp
 
-import java.nio.charset.Charset
-
 import com.rabbitmq.client.MessageProperties
 import io.gatling.commons.validation.Validation
 import io.gatling.core.session.{Expression, Session}
+
+import java.nio.charset.Charset
 
 package object request {
 

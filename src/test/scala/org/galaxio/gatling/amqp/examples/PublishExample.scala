@@ -3,10 +3,11 @@ package org.galaxio.gatling.amqp.examples
 import io.gatling.core.Predef._
 import io.gatling.core.structure.ScenarioBuilder
 import org.galaxio.gatling.amqp.Predef._
-import Utils._
 import org.galaxio.gatling.amqp.protocol.AmqpProtocolBuilder
 
 import scala.concurrent.duration._
+
+import Utils._
 
 class PublishExample extends Simulation {
 

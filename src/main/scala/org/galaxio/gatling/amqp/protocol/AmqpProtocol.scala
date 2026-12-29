@@ -1,23 +1,24 @@
 package org.galaxio.gatling.amqp.protocol
 
 import com.rabbitmq.client.{Channel, ConnectionFactory}
-import org.galaxio.gatling.amqp.client.{AmqpConnectionPool, TrackerPool}
-import org.galaxio.gatling.amqp.request.AmqpProtocolMessage
 import io.gatling.core.CoreComponents
 import io.gatling.core.config.GatlingConfiguration
 import io.gatling.core.protocol.{Protocol, ProtocolKey}
+import org.galaxio.gatling.amqp.client.{AmqpConnectionPool, TrackerPool}
+import org.galaxio.gatling.amqp.request.AmqpProtocolMessage
 
 import scala.jdk.CollectionConverters._
 
 object AmqpProtocol {
   val amqpProtocolKey: ProtocolKey[AmqpProtocol, AmqpComponents] = new ProtocolKey[AmqpProtocol, AmqpComponents] {
-    override def protocolClass: Class[Protocol] = classOf[AmqpProtocol].asInstanceOf[Class[Protocol]]
+    override def protocolClass: Class[Protocol] =
+      classOf[AmqpProtocol].asInstanceOf[Class[Protocol]] // scalafix:ok DisableSyntax.asInstanceOf
 
     override def defaultProtocolValue(configuration: GatlingConfiguration): AmqpProtocol =
       throw new IllegalStateException("Can't provide a default value for AmqpProtocol")
 
     private def toJavaMap(map: Map[String, Any]): java.util.Map[String, Object] =
-      map.asJava.asInstanceOf[java.util.Map[String, Object]]
+      map.asJava.asInstanceOf[java.util.Map[String, Object]] // scalafix:ok DisableSyntax.asInstanceOf
 
     private def runInitAction(c: Channel): PartialFunction[AmqpChannelInitAction, Unit] = {
       case ExchangeDeclare(e)        =>

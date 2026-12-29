@@ -34,6 +34,10 @@ The test strategy is the constitution's Principle V; this is what each layer cov
 
 On sbt 2 `sbt test` is incremental (`testQuick`): it runs what its cache does not already hold as passed, so a success can mean that no test ran. CI restores no sbt task cache.
 
+## Code Style
+
+Read [`CODESTYLE.md`](CODESTYLE.md) before you write or review Scala.
+
 ## Boundaries
 
 **Always:** preserve backward compat for published public APIs and any downstream consumers. `build.sbt` + `project/` = dependency truth, `.github/workflows/` = CI/release truth. Prefer small, clear, backward-compatible changes unless the task requires otherwise. Prefer integration tests against a real RabbitMQ for runtime validation.

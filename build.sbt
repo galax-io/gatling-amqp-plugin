@@ -5,6 +5,8 @@ lazy val root = (project in file("."))
   .settings(
     name                        := "gatling-amqp-plugin",
     scalaVersion                := "2.13.18",
+    semanticdbEnabled           := true,
+    semanticdbVersion           := scalafixSemanticdb.revision,
     // Do not publish Gatling/GatlingIt configuration artifacts (prevents enterprisePackage on CI)
     Gatling / publishArtifact   := false,
     GatlingIt / publishArtifact := false,
@@ -23,6 +25,7 @@ lazy val root = (project in file("."))
       "-encoding",
       "utf8", // Option and arguments on same line
       "-deprecation",
+      "-Wunused:imports,privates,locals,patvars",
       "-unchecked",
       "-language:implicitConversions",
       "-language:higherKinds",

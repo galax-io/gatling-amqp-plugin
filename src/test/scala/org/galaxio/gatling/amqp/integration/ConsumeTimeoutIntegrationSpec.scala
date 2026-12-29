@@ -10,17 +10,17 @@ import io.gatling.core.actor.ActorSystem
 import io.gatling.core.session.Session
 import org.galaxio.gatling.amqp.AmqpCheck
 import org.galaxio.gatling.amqp.Predef.simpleCheck
+import org.galaxio.gatling.amqp.action.Consume
 import org.galaxio.gatling.amqp.client.AmqpConnectionPool
 import org.galaxio.gatling.amqp.protocol.AmqpComponents
 import org.galaxio.gatling.amqp.request.ConsumeAttributes
-import org.galaxio.gatling.amqp.action.Consume
 import org.galaxio.gatling.amqp.tags.DockerTest
 import org.scalatest.BeforeAndAfterAll
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import org.testcontainers.utility.DockerImageName
 
-import java.util.concurrent.{CountDownLatch, TimeUnit}
+import java.util.concurrent.{CompletableFuture, CountDownLatch, TimeUnit}
 
 class ConsumeTimeoutIntegrationSpec extends AnyWordSpec with Matchers with ForAllTestContainer with BeforeAndAfterAll {
 
@@ -107,24 +107,19 @@ class ConsumeTimeoutIntegrationSpec extends AnyWordSpec with Matchers with ForAl
     }
 
     "pick up a message that arrives mid-timeout without losing it" taggedAs DockerTest in {
-      val pool      = new AmqpConnectionPool(connectionFactory, 1, 4)
-      val publisher = new Thread(() => {
-        Thread.sleep(300)
-        publish("consume_delayed", "late")
-      })
+      val pool  = new AmqpConnectionPool(connectionFactory, 1, 4)
+      val later = CompletableFuture.delayedExecutor(300, TimeUnit.MILLISECONDS)
       try {
         declareQueue("consume_delayed")
-        publisher.start()
+        val publisher = CompletableFuture.runAsync(() => publish("consume_delayed", "late"), later)
 
         val stats = new CapturingStatsEngine
         runConsume(pool, "consume_delayed", 3000L, stats)
+        publisher.join()
 
         stats.latch.await(5, TimeUnit.SECONDS) shouldBe true
         stats.status.get() shouldBe OK
-      } finally {
-        publisher.join()
-        pool.close()
-      }
+      } finally pool.close()
     }
 
     "fail the check when the received message does not match" taggedAs DockerTest in {

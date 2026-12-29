@@ -1,24 +1,21 @@
 package org.galaxio.gatling.amqp.dependencies
 
+import io.netty.buffer.ByteBufAllocator
+import io.netty.handler.ssl.util.InsecureTrustManagerFactory
+import io.netty.handler.ssl.{OpenSsl, SslContextBuilder, SslProvider}
+import io.netty.util.Version
+import org.scalatest.flatspec.AnyFlatSpec
+import org.scalatest.matchers.should.Matchers
+
 import java.nio.ByteBuffer
 import java.nio.file.{Files, Path, Paths}
 import java.security.KeyStore
-
-import javax.net.ssl.{KeyManagerFactory, SSLEngine}
 import javax.net.ssl.SSLEngineResult.HandshakeStatus
-
+import javax.net.ssl.{KeyManagerFactory, SSLEngine}
 import scala.annotation.tailrec
 import scala.jdk.CollectionConverters._
 import scala.sys.process._
 import scala.util.Using
-
-import io.netty.buffer.ByteBufAllocator
-import io.netty.handler.ssl.{OpenSsl, SslContextBuilder, SslProvider}
-import io.netty.handler.ssl.util.InsecureTrustManagerFactory
-import io.netty.util.Version
-
-import org.scalatest.flatspec.AnyFlatSpec
-import org.scalatest.matchers.should.Matchers
 
 /** The plugin runs inside Gatling and shares its Netty. A dependency that raises a part of it breaks every HTTPS request of the
   * simulation, not only the AMQP ones.
@@ -113,14 +110,25 @@ class GatlingNettySpec extends AnyFlatSpec with Matchers {
   private def send(from: SSLEngine, to: SSLEngine): Unit = {
     val wire = ByteBuffer.allocate(1 << 16)
     runTasks(from)
-    while (from.getHandshakeStatus == HandshakeStatus.NEED_WRAP && from.wrap(ByteBuffer.allocate(0), wire).bytesProduced > 0)
-      runTasks(from)
-
+    wrapAll(from, wire)
     wire.flip()
-    while (wire.hasRemaining && to.unwrap(wire, ByteBuffer.allocate(1 << 16)).bytesConsumed > 0)
-      runTasks(to)
+    unwrapAll(to, wire)
   }
 
+  @tailrec
+  private def wrapAll(from: SSLEngine, wire: ByteBuffer): Unit =
+    if (from.getHandshakeStatus == HandshakeStatus.NEED_WRAP && from.wrap(ByteBuffer.allocate(0), wire).bytesProduced > 0) {
+      runTasks(from)
+      wrapAll(from, wire)
+    }
+
+  @tailrec
+  private def unwrapAll(to: SSLEngine, wire: ByteBuffer): Unit =
+    if (wire.hasRemaining && to.unwrap(wire, ByteBuffer.allocate(1 << 16)).bytesConsumed > 0) {
+      runTasks(to)
+      unwrapAll(to, wire)
+    }
+
   private def runTasks(engine: SSLEngine): Unit =
-    Iterator.continually(engine.getDelegatedTask).takeWhile(_ != null).foreach(_.run())
+    Iterator.continually(Option(engine.getDelegatedTask)).takeWhile(_.isDefined).flatten.foreach(_.run())
 }

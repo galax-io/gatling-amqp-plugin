@@ -14,10 +14,10 @@ object SimpleRabbitMQClient {
   private val writeQueue = "writeQueue"
   private val writePort  = 5673
 
-  private var readConnection: Connection  = _
-  private var readChannel: Channel        = _
-  private var writeConnection: Connection = _
-  private var writeChannel: Channel       = _
+  private lazy val readConnection: Connection  = getConnection(readPort)
+  private lazy val readChannel: Channel        = readConnection.createChannel()
+  private lazy val writeConnection: Connection = getConnection(writePort)
+  private lazy val writeChannel: Channel       = writeConnection.createChannel()
 
   val deliverCallback: DeliverCallback = { (_: String, message: Delivery) =>
     writeChannel.queueDeclare(writeQueue, true, false, false, null)
@@ -41,10 +41,6 @@ object SimpleRabbitMQClient {
   }
 
   def setup(): Unit = {
-    readConnection = getConnection(readPort)
-    readChannel = readConnection.createChannel()
-    writeConnection = getConnection(writePort)
-    writeChannel = writeConnection.createChannel()
     readChannel.queueDeclare(readQueue, true, false, false, null)
     writeChannel.queueDeclare(writeQueue, true, false, false, null)
   }

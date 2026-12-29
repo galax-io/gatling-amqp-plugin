@@ -6,10 +6,13 @@ import io.gatling.core.action.Action
 import io.gatling.core.action.builder.ActionBuilder
 import io.gatling.core.session.{Expression, Session}
 import io.gatling.core.structure.ScenarioContext
+import org.scalatest.OptionValues
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 
-class PublishDslBuilderSpec extends AnyFlatSpec with Matchers {
+import java.util.concurrent.atomic.AtomicReference
+
+class PublishDslBuilderSpec extends AnyFlatSpec with Matchers with OptionValues {
 
   private val session = Session(
     scenario = "test",
@@ -32,25 +35,13 @@ class PublishDslBuilderSpec extends AnyFlatSpec with Matchers {
   private val dummyMessage: AmqpMessage =
     TextAmqpMessage((_: Session) => "hello".success, java.nio.charset.StandardCharsets.UTF_8)
 
-  private var capturedAttributes: Option[AmqpAttributes] = None
-
-  private val capturingFactory: AmqpAttributes => ActionBuilder = attrs => {
-    capturedAttributes = Some(attrs)
-    noopActionBuilder
-  }
-
   private def defaultAttrs: AmqpAttributes = AmqpAttributes(
     requestName = requestName,
     destination = dummyExchange,
     message = dummyMessage,
   )
 
-  private def defaultBuilder: PublishDslBuilder = PublishDslBuilder(defaultAttrs, capturingFactory)
-
-  override def withFixture(test: NoArgTest) = {
-    capturedAttributes = None
-    super.withFixture(test)
-  }
+  private def defaultBuilder: PublishDslBuilder = PublishDslBuilder(defaultAttrs, _ => noopActionBuilder)
 
   "PublishDslBuilder" should "set messageId in message properties" in {
     val expr    = (_: Session) => "msg-id-1".success
@@ -133,13 +124,19 @@ class PublishDslBuilderSpec extends AnyFlatSpec with Matchers {
   }
 
   it should "call factory with final attributes when build is invoked" in {
-    val expr    = (_: Session) => "msg-42".success
-    val builder = defaultBuilder.messageId(expr)
+    val expr     = (_: Session) => "msg-42".success
+    val captured = new AtomicReference(Option.empty[AmqpAttributes])
+    val builder  = PublishDslBuilder(
+      defaultAttrs,
+      attrs => {
+        captured.set(Some(attrs))
+        noopActionBuilder
+      },
+    ).messageId(expr)
 
     builder.build()
 
-    capturedAttributes shouldBe defined
-    capturedAttributes.get.messageProperties.messageId shouldBe defined
+    captured.get().value.messageProperties.messageId shouldBe defined
   }
 
   it should "set amqpType in message properties" in {

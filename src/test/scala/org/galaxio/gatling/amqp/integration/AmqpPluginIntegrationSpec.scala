@@ -13,14 +13,17 @@ import org.galaxio.gatling.amqp.protocol.CorrelationIdMessageMatcher
 import org.galaxio.gatling.amqp.request.AmqpProtocolMessage
 import org.galaxio.gatling.amqp.tags.DockerTest
 import org.scalatest.BeforeAndAfterAll
+import org.scalatest.concurrent.Eventually
 import org.scalatest.matchers.should.Matchers
+import org.scalatest.time.{Millis, Span}
 import org.scalatest.wordspec.AnyWordSpec
 import org.testcontainers.utility.DockerImageName
 
 import java.util.UUID
-import java.util.concurrent.{ConcurrentLinkedQueue, CountDownLatch, TimeUnit}
+import java.util.concurrent.{CompletableFuture, ConcurrentLinkedQueue, CountDownLatch, CyclicBarrier, TimeUnit}
 
-class AmqpPluginIntegrationSpec extends AnyWordSpec with Matchers with ForAllTestContainer with BeforeAndAfterAll {
+class AmqpPluginIntegrationSpec
+    extends AnyWordSpec with Matchers with ForAllTestContainer with BeforeAndAfterAll with Eventually {
 
   override val container: RabbitMQContainer = RabbitMQContainer(
     DockerImageName.parse("rabbitmq:3.13-management-alpine"),
@@ -35,15 +38,10 @@ class AmqpPluginIntegrationSpec extends AnyWordSpec with Matchers with ForAllTes
     cf
   }
 
-  private var actorSystem: ActorSystem = _
-
-  override def beforeAll(): Unit = {
-    super.beforeAll()
-    actorSystem = new ActorSystem()
-  }
+  private lazy val actorSystem = new ActorSystem()
 
   override def afterAll(): Unit = {
-    if (actorSystem != null) actorSystem.close()
+    actorSystem.close()
     super.afterAll()
   }
 
@@ -68,7 +66,7 @@ class AmqpPluginIntegrationSpec extends AnyWordSpec with Matchers with ForAllTes
     (engine, log)
   }
 
-  // Bypasses Action.! which dispatches via session.eventLoop (null in tests)
+  /** Bypasses `Action.!`, which dispatches via `session.eventLoop` (null in tests). */
   private def capturingAction(
       actionName: String,
       latch: CountDownLatch,
@@ -87,13 +85,9 @@ class AmqpPluginIntegrationSpec extends AnyWordSpec with Matchers with ForAllTes
     val conn    = connectionFactory.newConnection()
     val channel = conn.createChannel()
     try {
-      var remaining = timeoutMs
-      while (channel.consumerCount(queue) != expected && remaining > 0) {
-        Thread.sleep(50)
-        remaining -= 50
+      eventually(timeout(Span(timeoutMs, Millis)), interval(Span(50, Millis))) {
+        channel.consumerCount(queue) shouldBe expected
       }
-      if (channel.consumerCount(queue) != expected)
-        fail(s"Timed out waiting for $expected consumers on $queue")
     } finally {
       channel.close()
       conn.close()
@@ -118,13 +112,14 @@ class AmqpPluginIntegrationSpec extends AnyWordSpec with Matchers with ForAllTes
       try {
         val latch  = new CountDownLatch(8)
         val errors = new ConcurrentLinkedQueue[Throwable]()
+        val held   = new CyclicBarrier(8)
 
         (1 to 8).foreach { _ =>
           new Thread(() =>
             try {
               val ch = pool.channel
               ch.isOpen shouldBe true
-              Thread.sleep(50)
+              held.await(10, TimeUnit.SECONDS)
               pool.returnChannel(ch)
               latch.countDown()
             } catch {
@@ -372,21 +367,18 @@ class AmqpPluginIntegrationSpec extends AnyWordSpec with Matchers with ForAllTes
         pool.returnChannel(pubChannel)
 
         val consumerChannel = pool.createConsumerChannel
-        val latch           = new CountDownLatch(1)
-        var received        = ""
+        val received        = new CompletableFuture[String]()
 
         consumerChannel.basicConsume(
           queue,
           true,
           (_: String, delivery: Delivery) => {
-            received = new String(delivery.getBody)
-            latch.countDown()
+            received.complete(new String(delivery.getBody))
           },
           (_: String) => (),
         )
 
-        latch.await(10, TimeUnit.SECONDS) shouldBe true
-        received shouldBe "pool-message"
+        received.get(10, TimeUnit.SECONDS) shouldBe "pool-message"
         consumerChannel.close()
       } finally {
         pool.close()
