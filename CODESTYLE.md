@@ -8,7 +8,7 @@ Functional, pragmatic Scala. Gatling simulations have their own rules: [`CODESTY
 - [ ] 1. Write the code by the rules below
 - [ ] 2. sbt scalafixAll scalafmtAll
 - [ ] 3. sbt Test/compile
-- [ ] 4. Run the tests of what changed; a simulation gets a one-user smoke run
+- [ ] 4. Run the tests of what changed
 - [ ] 5. Read the diff against every ❌ here
 - [ ] 6. If a step fails, fix and repeat from 2
 ```
