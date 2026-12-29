@@ -29,10 +29,11 @@ abstract class AmqpAction(
                              .amqpProtocolMessage(session)
                              .map(_.copy(amqpProperties = propsWithDelivery))
                              .map(components.protocol.messageMatcher.prepareRequest)
-    } yield throttler
-      .fold(publishAndLogMessage(reqName, message, session))(
-        _ ! Throttler.Command.ThrottledRequest(session.scenario, () => publishAndLogMessage(reqName, message, session)),
-      )
+    } yield throttler match {
+      case Some(t) =>
+        t ! Throttler.Command.ThrottledRequest(session.scenario, () => publishAndLogMessage(reqName, message, session))
+      case None    => publishAndLogMessage(reqName, message, session)
+    }
 
   protected def publishAndLogMessage(
       requestNameString: String,

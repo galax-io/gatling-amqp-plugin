@@ -7,6 +7,7 @@ import io.gatling.core.session.GroupBlock
 
 class NoOpStatsEngine extends StatsEngine {
   override def start(): Unit                                                                                     = ()
+  @scala.annotation.nowarn("cat=lint-inaccessible")
   override def stop(controller: ActorRef[Controller.Command], exception: Option[Exception]): Unit                = ()
   override def logUserStart(scenario: String): Unit                                                              = ()
   override def logUserEnd(scenario: String): Unit                                                                = ()

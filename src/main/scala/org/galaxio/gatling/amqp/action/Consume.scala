@@ -35,10 +35,11 @@ class Consume(
     for {
       reqName   <- requestName(session)
       queueName <- attributes.queueName(session)
-    } yield throttler
-      .fold(consumeAndLog(reqName, queueName, session))(
-        _ ! Throttler.Command.ThrottledRequest(session.scenario, () => consumeAndLog(reqName, queueName, session)),
-      )
+    } yield throttler match {
+      case Some(t) =>
+        t ! Throttler.Command.ThrottledRequest(session.scenario, () => consumeAndLog(reqName, queueName, session))
+      case None    => consumeAndLog(reqName, queueName, session)
+    }
 
   private def consumeAndLog(requestNameString: String, queueName: String, session: Session): Unit = {
     val requestStart = clock.nowMillis

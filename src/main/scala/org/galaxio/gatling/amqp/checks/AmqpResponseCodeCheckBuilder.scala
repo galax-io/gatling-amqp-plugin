@@ -3,12 +3,9 @@ package org.galaxio.gatling.amqp.checks
 import io.gatling.commons.validation._
 import io.gatling.core.check.{Extractor, _}
 import io.gatling.core.session._
-import org.galaxio.gatling.amqp.AmqpCheck
 import org.galaxio.gatling.amqp.request.AmqpProtocolMessage
 
 object AmqpResponseCodeCheckBuilder {
-
-  private type AmqpCheckMaterializer[T, P] = CheckMaterializer[T, AmqpCheck, AmqpProtocolMessage, P]
 
   class NotInMatcher[A](expected: Seq[A]) extends Matcher[A] {
 

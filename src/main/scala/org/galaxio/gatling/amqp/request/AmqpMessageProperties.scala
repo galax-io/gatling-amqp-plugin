@@ -32,7 +32,10 @@ object AmqpMessageProperties {
         p: AMQP.BasicProperties.Builder,
         setProperty: T => AMQP.BasicProperties.Builder,
     ): Validation[AMQP.BasicProperties.Builder] =
-      optExp.fold(p.success)(_(session).map(setProperty))
+      optExp match {
+        case Some(exp) => exp(session).map(setProperty)
+        case None      => p.success
+      }
   }
 
   def toBasicProperties(p: AmqpMessageProperties, s: Session): Validation[AMQP.BasicProperties] = {

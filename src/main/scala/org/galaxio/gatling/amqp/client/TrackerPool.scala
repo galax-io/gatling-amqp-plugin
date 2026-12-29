@@ -12,7 +12,8 @@ import org.galaxio.gatling.amqp.request.AmqpProtocolMessage
 
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
-import scala.collection.mutable
+// Justification: consumerEntries map values are mutated inside ConcurrentHashMap.compute per-key bin locks.
+import scala.collection.mutable // scalafix:ok DisableSyntax.mutableCollection
 import scala.util.Try
 
 class TrackerPool(

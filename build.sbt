@@ -12,6 +12,7 @@ lazy val root = (project in file("."))
     GatlingIt / publishArtifact := false,
     // Binary-compatibility check against the latest published release.
     mimaPreviousArtifacts       := Set(organization.value %% name.value % "1.4.0"),
+    Test / scalacOptions += "-Wconf:cat=deprecation&origin=org\\.galaxio\\.gatling\\.amqp\\..*:s",
     libraryDependencies ++= gatling ++ gatlingCore,
     libraryDependencies ++= Seq(
       rabbitmq,
@@ -23,13 +24,31 @@ lazy val root = (project in file("."))
     ),
     scalacOptions ++= Seq(
       "-encoding",
-      "utf8", // Option and arguments on same line
+      "UTF-8",
       "-deprecation",
-      "-Wunused:imports,privates,locals,patvars",
+      "-feature",
       "-unchecked",
+      "-Wunused:imports,privates,locals,patvars",
+      "-Xlint:_,-infer-any",
+      "-Wdead-code",
+      "-Xfatal-warnings",
       "-language:implicitConversions",
       "-language:higherKinds",
       "-language:existentials",
       "-language:postfixOps",
     ),
+  )
+
+lazy val benchmarks = (project in file("benchmarks"))
+  .enablePlugins(JmhPlugin)
+  .dependsOn(root)
+  .settings(
+    name                                  := "gatling-amqp-plugin-benchmarks",
+    scalaVersion                          := "2.13.18",
+    publish / skip                        := true,
+    mimaFailOnNoPrevious                  := false,
+    mimaPreviousArtifacts                 := Set.empty,
+    coverageEnabled                       := false,
+    Compile / scalafix / unmanagedSources := Seq.empty,
+    libraryDependencies ++= gatlingCore.map(_.withConfigurations(Some("compile"))),
   )
