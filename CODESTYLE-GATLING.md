@@ -76,23 +76,9 @@ One value is `map`, several are `for`.
 
 `doSwitch`, `doIf` and `foreach` rather than own types and a `match` over a session value.
 
-## Shared request setup has one place
-
-```scala
-// ❌ the same header repeated on each request
-http("Order").post("/order").header("X-Trace-Id", "#{randomUuid()}")
-
-// ✅
-implicit class RequestOps(private val request: HttpRequestBuilder) extends AnyVal {
-  def traced: HttpRequestBuilder = request.header("X-Trace-Id", "#{randomUuid()}")
-}
-
-http("Order").post("/order").traced
-```
-
 ## Java and Kotlin
 
-The same rules. A chain is a constant in Java and a `val` in Kotlin, a session function is a lambda, and shared setup is a method in Java and an extension function in Kotlin.
+The same rules. A chain is a constant in Java and a `val` in Kotlin and a session function is a lambda.
 
 ```java
 static final ChainBuilder LOGIN =
@@ -100,5 +86,6 @@ static final ChainBuilder LOGIN =
 ```
 
 ```kotlin
-fun HttpRequestActionBuilder.traced() = header("X-Trace-Id", "#{randomUuid()}")
+val login: ChainBuilder =
+    exec(http("Login").post("/login").check(jsonPath("$.token").saveAs("token")))
 ```
