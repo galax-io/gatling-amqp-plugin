@@ -36,7 +36,7 @@ On sbt 2 `sbt test` is incremental (`testQuick`): it runs what its cache does no
 
 ## Code Style
 
-Read [`CODESTYLE.md`](CODESTYLE.md) before you write or review Scala. Before a Gatling simulation, in Scala, Java or Kotlin, read [`CODESTYLE-GATLING.md`](CODESTYLE-GATLING.md) too.
+Read [`CODESTYLE.md`](CODESTYLE.md) before you write or review Scala.
 
 ## Boundaries
 

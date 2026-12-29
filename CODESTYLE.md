@@ -1,17 +1,6 @@
 # Code style
 
-Functional, pragmatic Scala. Gatling simulations have their own rules: [`CODESTYLE-GATLING.md`](CODESTYLE-GATLING.md).
-
-## Workflow
-
-```
-- [ ] 1. Write the code by the rules below
-- [ ] 2. sbt scalafixAll scalafmtAll
-- [ ] 3. sbt Test/compile
-- [ ] 4. Run the tests of what changed
-- [ ] 5. Read the diff against every ❌ here
-- [ ] 6. If a step fails, fix and repeat from 2
-```
+Functional, pragmatic Scala. The same rules apply to Gatling simulations. This is about how code looks, not how to load test.
 
 ## Logic is pure, `session` stays outside
 
@@ -134,18 +123,26 @@ val orderBody: Expression[String] = session => session("id").validate[String]
 StringBody(orderBody)
 ```
 
-## Do not overdo it
+## Chains in a simulation have names
 
 ```scala
-// ❌ a type and a match where the DSL already has the branch
-sealed trait State
-exec(session => session.set("state", State.parse(session("state").as[String])))
+// ❌
+scenario("Buyer")
+  .exec(http("Login").post("/login").check(jsonPath("$.token").saveAs("token")))
+  .exec(http("Search").get("/items").check(jsonPath("$.items[0].id").saveAs("itemId")))
 
 // ✅
-doSwitch("#{state}")("PAID" -> receipt, "NEW" -> waiting)
+object Shop {
+  val login: ChainBuilder  = exec(http("Login").post("/login").check(jsonPath("$.token").saveAs("token")))
+  val search: ChainBuilder = exec(http("Search").get("/items").check(jsonPath("$.items[0].id").saveAs("itemId")))
+}
+
+val buyer = scenario("Buyer").exec(Shop.login, Shop.search)
 ```
 
-- Where the Gatling DSL or EL is enough, write no code of your own. No type for a single branch.
+## Do not overdo it
+
+- No type for a single branch.
 - A `var` or `while` is fine where it is the plainest form: state private to an actor, a hot path inside a pure function.
 - No cats or ZIO for a couple of places.
 
