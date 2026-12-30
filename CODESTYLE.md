@@ -46,7 +46,7 @@ catch { case e: Throwable => Left(e) }
 def port(raw: String): Int = if (raw.toInt > 0) raw.toInt else throw new IllegalArgumentException(raw)
 
 // ✅
-Try(channel.basicGet(queue, autoAck)).toEither
+Try(Option(channel.basicGet(queue, autoAck))).toEither
 
 def parsePort(raw: String): Either[String, Int] =
   raw.toIntOption.filter(port => port > 0 && port < 65536).toRight(s"bad port: $raw")
@@ -71,7 +71,7 @@ for {
 } yield Order(id, amount)
 ```
 
-Keep one monad per `for` (lift `Option`/`Try`/`Either` into `Validation` explicitly) and keep `yield` pure. Do not put refutable patterns (`Some(x) <-`, `(a, b) <-`) left of `<-` on `Validation` or `Either`: a mismatch turns into a generic `Failure` rather than a domain error.
+Keep one monad per `for` (lift `Option`/`Try`/`Either` into `Validation` explicitly) and keep `yield` pure. Do not put a refutable pattern such as `Some(x)` left of `<-`: on `Validation` a mismatch turns into a generic `Failure` rather than a domain error. `Either` has no `withFilter`, so there neither that nor a tuple pattern `(a, b) <-` compiles.
 
 ## The invalid cannot be built
 

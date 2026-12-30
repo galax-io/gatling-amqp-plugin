@@ -39,6 +39,7 @@ lazy val root = (project in file("."))
       testcontainersRabbitmq,
     ),
     scalacOptions ++= strictScalacOptions,
+    Compile / doc / scalacOptions -= "-Xfatal-warnings",
   )
 
 lazy val benchmarks = (project in file("benchmarks"))
