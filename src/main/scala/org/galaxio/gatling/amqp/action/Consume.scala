@@ -31,14 +31,20 @@ class Consume(
 
   private val PollIntervalMillis = 100L
 
-  override def sendRequest(session: Session): Validation[Unit] =
-    for {
+  override def sendRequest(session: Session): Validation[Unit] = {
+    val resolved = for {
       reqName   <- requestName(session)
       queueName <- attributes.queueName(session)
-    } yield throttler
-      .fold(consumeAndLog(reqName, queueName, session))(
-        _ ! Throttler.Command.ThrottledRequest(session.scenario, () => consumeAndLog(reqName, queueName, session)),
-      )
+    } yield (reqName, queueName)
+
+    resolved.map { case (reqName, queueName) =>
+      throttler match {
+        case Some(t) =>
+          t ! Throttler.Command.ThrottledRequest(session.scenario, () => consumeAndLog(reqName, queueName, session))
+        case None    => consumeAndLog(reqName, queueName, session)
+      }
+    }
+  }
 
   private def consumeAndLog(requestNameString: String, queueName: String, session: Session): Unit = {
     val requestStart = clock.nowMillis

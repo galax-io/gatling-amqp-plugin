@@ -12,7 +12,7 @@ import org.galaxio.gatling.amqp.request.AmqpProtocolMessage
 
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
-import scala.collection.mutable
+import scala.annotation.tailrec
 import scala.util.Try
 
 class TrackerPool(
@@ -23,7 +23,7 @@ class TrackerPool(
 ) extends AmqpLogging with NameGen {
 
   private val trackers        = new ConcurrentHashMap[String, AmqpMessageTracker]
-  private val consumerEntries = new ConcurrentHashMap[String, mutable.ArrayBuffer[(Channel, String)]]
+  private val consumerEntries = new ConcurrentHashMap[String, Vector[(Channel, String)]]
   private val pendingCounts   = new ConcurrentHashMap[String, AtomicInteger]
 
   def tracker(
@@ -46,38 +46,42 @@ class TrackerPool(
     val actor =
       system.actorOf(new AmqpMessageTrackerActor(genName("amqpTrackerActor"), statsEngine, clock))
 
-    val entries = mutable.ArrayBuffer.empty[(Channel, String)]
-
-    try {
-      for (_ <- 1 to listenerThreadCount) {
-        val consumerChannel = pool.createConsumerChannel
-        val consumerTag     = consumerChannel.basicConsume(
-          sourceQueue,
-          true,
-          (_: String, message: Delivery) => {
-            val receivedTimestamp = clock.nowMillis
-            val amqpMessage       = AmqpProtocolMessage(message.getProperties, message.getBody)
-            val replyId           = messageMatcher.responseMatchId(amqpMessage)
-            logMessage(
-              s"Message received AmqpMessageID=${message.getProperties.getMessageId} matchId=$replyId",
-              amqpMessage,
+    @tailrec
+    def openConsumers(remaining: Int, acc: List[(Channel, String)]): List[(Channel, String)] =
+      if (remaining <= 0) acc
+      else {
+        val opened =
+          try {
+            val consumerChannel = pool.createConsumerChannel
+            val consumerTag     = consumerChannel.basicConsume(
+              sourceQueue,
+              true,
+              (_: String, message: Delivery) => {
+                val receivedTimestamp = clock.nowMillis
+                val amqpMessage       = AmqpProtocolMessage(message.getProperties, message.getBody)
+                val replyId           = messageMatcher.responseMatchId(amqpMessage)
+                logMessage(
+                  s"Message received AmqpMessageID=${message.getProperties.getMessageId} matchId=$replyId",
+                  amqpMessage,
+                )
+                actor ! MessageConsumed(
+                  replyId,
+                  receivedTimestamp,
+                  responseTransformer.map(_(amqpMessage)).getOrElse(amqpMessage),
+                )
+              },
+              (_: String) => (),
             )
-            actor ! MessageConsumed(
-              replyId,
-              receivedTimestamp,
-              responseTransformer.map(_(amqpMessage)).getOrElse(amqpMessage),
-            )
-          },
-          (_: String) => (),
-        )
-        entries += ((consumerChannel, consumerTag))
+            (consumerChannel, consumerTag)
+          } catch {
+            case e: Throwable =>
+              closeConsumers(acc)
+              throw e
+          }
+        openConsumers(remaining - 1, opened :: acc)
       }
-    } catch {
-      case e: Throwable =>
-        closeConsumers(entries)
-        throw e
-    }
 
+    val entries = openConsumers(listenerThreadCount, Nil).reverse.toVector
     consumerEntries.put(sourceQueue, entries)
     new AmqpMessageTracker(actor)
   }

@@ -20,8 +20,8 @@ abstract class AmqpAction(
 
   private val publisher = new AmqpPublisher(attributes.destination, components)
 
-  override def sendRequest(session: Session): Validation[Unit] =
-    for {
+  override def sendRequest(session: Session): Validation[Unit] = {
+    val resolved = for {
       reqName           <- requestName(session)
       props             <- AmqpMessageProperties.toBasicProperties(attributes.messageProperties, session)
       propsWithDelivery <- props.builder().deliveryMode(components.protocol.deliveryMode.mode).build().success
@@ -29,10 +29,16 @@ abstract class AmqpAction(
                              .amqpProtocolMessage(session)
                              .map(_.copy(amqpProperties = propsWithDelivery))
                              .map(components.protocol.messageMatcher.prepareRequest)
-    } yield throttler
-      .fold(publishAndLogMessage(reqName, message, session))(
-        _ ! Throttler.Command.ThrottledRequest(session.scenario, () => publishAndLogMessage(reqName, message, session)),
-      )
+    } yield (reqName, message)
+
+    resolved.map { case (reqName, message) =>
+      throttler match {
+        case Some(t) =>
+          t ! Throttler.Command.ThrottledRequest(session.scenario, () => publishAndLogMessage(reqName, message, session))
+        case None    => publishAndLogMessage(reqName, message, session)
+      }
+    }
+  }
 
   protected def publishAndLogMessage(
       requestNameString: String,

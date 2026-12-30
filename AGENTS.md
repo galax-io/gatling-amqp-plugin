@@ -12,7 +12,7 @@ Scala 2.13.18 on sbt 2.0.12, Java 17+ (CI: Temurin 17 and 21), Gatling 3.13.5 (`
 
 ## Structure
 
-`src/main/scala/org/galaxio/gatling/amqp/` -> the Scala DSL and runtime: `protocol/` protocol and components, `request/` message model and request builders, `action/` publish, request-reply and consume, `checks/` check materialization, `client/` connection pool, channel factory, publisher and message tracker; `src/main/java/org/galaxio/gatling/amqp/javaapi/` -> the Java/Kotlin facade; `src/test/scala/` -> specs and Scala examples; `src/test/{java,kotlin}/` -> facade examples; `docs/` -> user documentation; `docker-compose.yaml` -> two local RabbitMQ brokers.
+`src/main/scala/org/galaxio/gatling/amqp/` -> the Scala DSL and runtime: `protocol/` protocol and components, `request/` message model and request builders, `action/` publish, request-reply and consume, `checks/` check materialization, `client/` connection pool, channel factory, publisher and message tracker; `src/main/java/org/galaxio/gatling/amqp/javaapi/` -> the Java/Kotlin facade; `src/test/scala/` -> specs and Scala examples; `src/test/{java,kotlin}/` -> facade examples; `docs/` -> user documentation; `docker-compose.yaml` -> two local RabbitMQ brokers; `benchmarks/` -> unaggregated `sbt-jmh` subproject (`sbt "benchmarks/Jmh/run"`).
 
 ## Architecture
 
