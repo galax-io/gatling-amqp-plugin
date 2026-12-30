@@ -109,4 +109,16 @@ class RabbitMQConnectionFactoryBuilderSpec extends AnyFlatSpec with Matchers {
     builder.password shouldBe Some("pass1")
     builder.virtualHost shouldBe Some("/test")
   }
+
+  it should "enable SSL with default protocol when useSslProtocol() is called" in {
+    val cf = RabbitMQConnectionFactoryBuilder().useSslProtocol().build
+
+    cf.isSSL shouldBe true
+  }
+
+  it should "enable SSL with explicit protocol when useSslProtocol(protocol) is called" in {
+    val cf = RabbitMQConnectionFactoryBuilder().useSslProtocol("TLSv1.3").build
+
+    cf.isSSL shouldBe true
+  }
 }

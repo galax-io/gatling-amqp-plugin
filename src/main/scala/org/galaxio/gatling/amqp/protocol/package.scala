@@ -7,7 +7,7 @@ import org.galaxio.gatling.amqp.request.AmqpProtocolMessage
 import java.util.UUID
 import scala.annotation.nowarn
 
-/** Types stay in this package object to preserve 1.x MiMa binary compatibility (`.../package$Foo`). */
+/** Types stay in this package object to preserve 1.x MiMa binary compatibility. */
 package object protocol {
   @nowarn("cat=lint-package-object-classes")
   sealed trait DeliveryMode {

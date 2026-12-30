@@ -115,7 +115,7 @@ jobs:
       - name: Cache Coursier
         uses: coursier/cache-action@ee0650f98295f27a505e4bfd284c9bfaa913a465 # v9.0.1
       - name: Scalafmt Check
-        run: sbt scalafmtCheckAll scalafmtSbtCheck
+        run: sbt scalafmtCheckAll benchmarks/scalafmtCheckAll scalafmtSbtCheck
 
   lint:
     name: Lint (scalafix)
@@ -140,7 +140,7 @@ jobs:
       - name: Cache Coursier
         uses: coursier/cache-action@ee0650f98295f27a505e4bfd284c9bfaa913a465 # v9.0.1
       - name: Scalafix Check
-        run: sbt "scalafixAll --check"
+        run: sbt "scalafixAll --check" "benchmarks/scalafix --check"
 
   dependency-review:
     name: Dependency Review
@@ -201,7 +201,7 @@ jobs:
       - name: Discard sbt 2 task cache
         run: rm -rf ~/.cache/sbt target project/target
       - name: Compile
-        run: sbt clean compile
+        run: sbt clean compile benchmarks/Jmh/compile
       # Blocking check against 1.3.0, run by the sbt 2 build of sbt-mima-plugin.
       - name: Binary compatibility (MiMa)
         run: sbt mimaReportBinaryIssues

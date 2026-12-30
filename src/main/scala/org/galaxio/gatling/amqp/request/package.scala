@@ -7,7 +7,7 @@ import io.gatling.core.session.{Expression, Session}
 import java.nio.charset.Charset
 import scala.annotation.nowarn
 
-/** Types stay in this package object to preserve 1.x MiMa binary compatibility (`.../package$Foo`). */
+/** Types stay in this package object to preserve 1.x MiMa binary compatibility. */
 package object request {
 
   @nowarn("cat=lint-package-object-classes")

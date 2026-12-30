@@ -78,9 +78,11 @@ case class RabbitMQConnectionFactoryBuilder(
     requestedHeartbeat.foreach(cf.setRequestedHeartbeat)
     requestedChannelMax.foreach(cf.setRequestedChannelMax)
 
-    if (useSsl) sslProtocol match {
-      case Some(protocol) => cf.useSslProtocol(protocol)
-      case None           => cf.useSslProtocol()
+    if (useSsl) {
+      sslProtocol match {
+        case Some(protocol) => cf.useSslProtocol(protocol)
+        case None           => cf.useSslProtocol()
+      }
     }
 
     cf

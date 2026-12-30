@@ -13,7 +13,6 @@ import org.galaxio.gatling.amqp.AmqpCheck
 import org.galaxio.gatling.amqp.client.AmqpMessageTrackerActor._
 import org.galaxio.gatling.amqp.request.AmqpProtocolMessage
 
-// Justification: actor-confined correlation maps and reusable timeout buffer (single-threaded actor).
 import scala.collection.mutable // scalafix:ok DisableSyntax.mutableCollection
 import scala.concurrent.duration._
 
@@ -46,6 +45,7 @@ object AmqpMessageTrackerActor {
   case object TimeoutScan extends AmqpMessage
 }
 
+/** Single-threaded actor holding correlation maps and a reusable timeout buffer confined to the actor mailbox. */
 class AmqpMessageTrackerActor(name: String, statsEngine: StatsEngine, clock: Clock)
     extends Actor[AmqpMessageTrackerActor.AmqpMessage](name) with StrictLogging {
 
