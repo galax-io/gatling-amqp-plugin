@@ -27,7 +27,7 @@ lazy val root = (project in file("."))
     Gatling / publishArtifact   := false,
     GatlingIt / publishArtifact := false,
     // Binary-compatibility check against the latest published release.
-    mimaPreviousArtifacts       := Set(organization.value %% name.value % "1.4.0"),
+    mimaPreviousArtifacts       := Set(organization.value %% name.value % "1.5.0"),
     Test / scalacOptions += "-Wconf:cat=deprecation&origin=org\\.galaxio\\.gatling\\.amqp\\..*:s",
     libraryDependencies ++= gatling ++ gatlingCore,
     libraryDependencies ++= Seq(
