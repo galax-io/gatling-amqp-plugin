@@ -8,7 +8,7 @@ Principal Engineer: Scala, Java and Kotlin, Gatling plugin design, AMQP/RabbitMQ
 
 ## Stack
 
-Scala 2.13.18 on sbt 2.0.12, Java 17+ (CI: Temurin 17 and 21), Gatling 3.13.5 (`Provided`). RabbitMQ Java client, commons-pool2, fast-uuid; a Java API facade usable from Kotlin; ScalaTest, Testcontainers RabbitMQ, scoverage, MiMa.
+Scala 2.13.18 on sbt 2.1.4, Java 17+ (CI: Temurin 17 and 21), Gatling 3.13.5 (`Provided`). RabbitMQ Java client, commons-pool2, fast-uuid; a Java API facade usable from Kotlin; ScalaTest, Testcontainers RabbitMQ, scoverage, MiMa.
 
 ## Structure
 
