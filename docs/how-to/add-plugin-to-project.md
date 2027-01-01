@@ -7,10 +7,10 @@ Add `org.galaxio:gatling-amqp-plugin_2.13` as a test dependency in your Gatling 
 Add the plugin to `build.sbt`:
 
 ```scala
-libraryDependencies += "org.galaxio" %% "gatling-amqp-plugin" % "1.4.0" % Test
+libraryDependencies += "org.galaxio" %% "gatling-amqp-plugin" % "1.5.0" % Test
 ```
 
-Replace `"1.4.0"` with the target release if pinning a different version.
+Replace `"1.5.0"` with the target release if pinning a different version.
 
 ## Gradle Kotlin DSL (Java / Kotlin)
 
@@ -18,7 +18,7 @@ Add the plugin to the `gatling` configuration in `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    gatling("org.galaxio:gatling-amqp-plugin_2.13:1.4.0")
+    gatling("org.galaxio:gatling-amqp-plugin_2.13:1.5.0")
 }
 ```
 
@@ -30,7 +30,7 @@ Add the dependency to `pom.xml`:
 <dependency>
   <groupId>org.galaxio</groupId>
   <artifactId>gatling-amqp-plugin_2.13</artifactId>
-  <version>1.4.0</version>
+  <version>1.5.0</version>
   <scope>test</scope>
 </dependency>
 ```

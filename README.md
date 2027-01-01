@@ -21,7 +21,7 @@ Full documentation lives in the [Documentation Home](docs/README.md), organized 
 
 | Plugin Version | Gatling | Scala | Java | sbt |
 |---|---|---|---|---|
-| 1.4.0 (latest) | 3.13.x (`3.13.5`) | 2.13 (`2.13.18`) | 17+ | 2.0.12 |
+| 1.5.0 (latest) | 3.13.x (`3.13.5`) | 2.13 (`2.13.18`) | 17+ | 2.1.4 |
 
 See [Compatibility and Dependencies Reference](docs/reference/compatibility-and-dependencies.md) for full dependency versions and binary compatibility notes.
 
@@ -30,14 +30,14 @@ See [Compatibility and Dependencies Reference](docs/reference/compatibility-and-
 ### Scala (sbt)
 
 ```scala
-libraryDependencies += "org.galaxio" %% "gatling-amqp-plugin" % "1.4.0" % Test
+libraryDependencies += "org.galaxio" %% "gatling-amqp-plugin" % "1.5.0" % Test
 ```
 
 ### Java / Kotlin (Gradle Kotlin DSL)
 
 ```kotlin
 dependencies {
-    gatling("org.galaxio:gatling-amqp-plugin_2.13:1.4.0")
+    gatling("org.galaxio:gatling-amqp-plugin_2.13:1.5.0")
 }
 ```
 
@@ -47,7 +47,7 @@ dependencies {
 <dependency>
   <groupId>org.galaxio</groupId>
   <artifactId>gatling-amqp-plugin_2.13</artifactId>
-  <version>1.4.0</version>
+  <version>1.5.0</version>
   <scope>test</scope>
 </dependency>
 ```
